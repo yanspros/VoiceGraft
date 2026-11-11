@@ -1,0 +1,27 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Secrets & Environment
+.env
+token.txt
+*secret*
+*credential*
+
+# Generated audio / video / weights
+*.wav
+*.mp3
+*.mp4
+*.flac
+*.pth
+*.pt
+*.safetensors
+*.onnx
+work/
+outputs/
+separated/

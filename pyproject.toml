@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voicegraft"
+version = "0.1.0"
+description = "High-Humanization Voice Grafting Pipeline: Neural Stem Purification (Demucs) + Cross-Speaker Prosody Injection (IndexTTS-2) + Cascaded LLM Zero-Shot TTS (Qwen3-TTS)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [
+    {name = "AI Sound Lab (AI声音实验室)"}
+]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24.0",
+    "scipy>=1.10.0",
+    "soundfile>=0.12.1",
+    "requests>=2.31.0",
+    "demucs>=4.0.1",
+]
+
+[project.scripts]
+voicegraft = "voicegraft.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["voicegraft*"]
