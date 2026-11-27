@@ -18,7 +18,44 @@ import json
 import time
 from pathlib import Path
 
-from .mastering import BroadcastMasteringChain
+from .mastering import (
+    BroadcastMasteringChain,
+    analyze_reference_audio,
+    batch_polish_and_stitch_srt,
+)
+
+
+def cmd_check(args):
+    report = analyze_reference_audio(args.input)
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    if args.export_clean:
+        chain = BroadcastMasteringChain(
+            profile="studio_condenser",
+            sample_rate=48000,
+            pad_silence_s=0.35,
+        )
+        out = chain.process_file(args.input, args.export_clean)
+        print(f"[VoiceGraft check] Exported golden 48kHz reference (0.35s clean padding) -> {out}")
+
+
+def cmd_batch(args):
+    in_dir = Path(args.input_dir)
+    exts = {".wav", ".mp3", ".m4a", ".flac", ".ogg"}
+    files = sorted([p for p in in_dir.iterdir() if p.is_file() and p.suffix.lower() in exts])
+    if not files:
+        raise SystemExit(f"No audio files found in {in_dir}")
+    captions = None
+    if args.captions:
+        captions = [ln.strip() for ln in Path(args.captions).read_text(encoding="utf-8").splitlines() if ln.strip()]
+    res = batch_polish_and_stitch_srt(
+        input_files=files,
+        out_dir=args.out_dir,
+        gap_s=args.gap,
+        compress_pauses=not args.keep_pauses,
+        profile=args.profile,
+        captions=captions,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
 def cmd_polish(args):
@@ -30,10 +67,14 @@ def cmd_polish(args):
         tail_guard_s=args.tail_ms / 1000.0,
         profile=args.profile,
         target_lufs=None if args.no_lufs else args.target_lufs,
+        compress_pauses=args.compress_pauses,
+        max_pause_s=args.max_pause_ms / 1000.0,
+        target_pause_s=args.target_pause_ms / 1000.0,
     )
     out = chain.process_file(args.input, args.output)
     dt = time.perf_counter() - t0
-    print(f"[VoiceGraft polish] Done in {dt:.2f}s (profile={args.profile}, {args.sample_rate}Hz) -> {out}")
+    extra = f", compressed {chain.last_pauses_compressed} pauses (-{chain.last_seconds_saved:.2f}s)" if args.compress_pauses else ""
+    print(f"[VoiceGraft polish] Done in {dt:.2f}s (profile={args.profile}, {args.sample_rate}Hz{extra}) -> {out}")
 
 
 def cmd_separate(args):
@@ -88,6 +129,20 @@ def main():
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p_chk = sub.add_parser("check", help="4-check acoustic health audit for Zero-Shot TTS reference audio (+ optional golden WAV export)")
+    p_chk.add_argument("--input", "-i", required=True, help="Input reference recording (.wav/.mp3/.m4a)")
+    p_chk.add_argument("--export-clean", "-o", default=None, help="Optional output path for cleaned 48kHz golden reference with 0.35s quiet padding")
+    p_chk.set_defaults(func=cmd_check)
+
+    p_bat = sub.add_parser("batch", help="Batch-polish multiple clips, compress awkward dead pauses, stitch 48kHz master WAV + frame-accurate SRT")
+    p_bat.add_argument("--input-dir", "-i", required=True, help="Directory of ordered voice clips")
+    p_bat.add_argument("--out-dir", "-o", required=True, help="Output directory for stitched WAV + SRT")
+    p_bat.add_argument("--gap", type=float, default=0.18, help="Natural breathing gap between clips in seconds (default: 0.18)")
+    p_bat.add_argument("--profile", choices=["studio_condenser", "studio_fir", "clean"], default="studio_condenser")
+    p_bat.add_argument("--captions", default=None, help="Optional text file (one line per clip) for SRT subtitles")
+    p_bat.add_argument("--keep-pauses", action="store_true", help="Disable internal long dead-pause compression")
+    p_bat.set_defaults(func=cmd_batch)
+
     p_pol = sub.add_parser("polish", help="Pure-CPU 3s studio condenser polish + 55ms/95ms anti-chop envelope guard (works on ANY WAV/MP3)")
     p_pol.add_argument("--input", "-i", required=True, help="Input audio path (.wav/.mp3/.m4a from VoxCPM2/Qwen3/IndexTTS/Jianying/Doubao)")
     p_pol.add_argument("--output", "-o", required=True, help="Output polished 48kHz WAV path")
@@ -98,6 +153,9 @@ def main():
     p_pol.add_argument("--tail-ms", type=float, default=95.0, help="Vowel tail decay guard padding in ms (default: 95)")
     p_pol.add_argument("--target-lufs", type=float, default=-15.0, help="Target loudness proxy in LUFS (default: -15.0)")
     p_pol.add_argument("--no-lufs", action="store_true", help="Disable loudness normalization")
+    p_pol.add_argument("--compress-pauses", action="store_true", help="Smoothly compress internal dead pauses (>max-pause-ms) without chopping consonants")
+    p_pol.add_argument("--max-pause-ms", type=float, default=320.0, help="Internal pause threshold in ms (default: 320)")
+    p_pol.add_argument("--target-pause-ms", type=float, default=150.0, help="Target compressed pause duration in ms (default: 150)")
     p_pol.set_defaults(func=cmd_polish)
 
     p_sep = sub.add_parser("separate", help="Separate pure human vocal & lossless BGM via htdemucs")

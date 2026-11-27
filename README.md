@@ -1,37 +1,42 @@
-# VoiceGraft 🎙️🧬
+# VoiceGraft v1.0 🎙️🧬
 
-**零显卡 3 秒 AI 配音棚录洗音工具 & 跨说话人韵律嫁接工程流水线**  
-*Zero-GPU Studio Condenser Vocal Polisher (`voicegraft polish`) + Neural Stem Purification (`Demucs`) + Pitch-Matched Prosody Injection (`IndexTTS-2`, `emo_alpha=0.55`) + Cascaded Zero-Shot TTS (`Qwen3-TTS-1.7B`)*
+**专治剪映干不了的 AI 配音痛点：参考音 10 秒体检 + 防吞字砍呆滞停顿 + 批量拼接导 `.srt` + 跨说话人韵律嫁接（含 AI 助手 `SKILL.md`）**  
+*Zero-GPU Batch AI Narration Cutter & SRT Stitcher + Reference Audio Health Inspector + 4-Stage Prosody Grafting Pipeline (`Demucs` + `IndexTTS-2` + `Qwen3-TTS-1.7B`)*
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Online Zero-Install](https://img.shields.io/badge/Web_App-零安装在线洗音台-C8521A.svg)](https://yanspros.github.io/VoiceGraft/)
+[![Online Studio](https://img.shields.io/badge/Web_Studio-免安装本地工作台-C8521A.svg)](https://yanspros.github.io/VoiceGraft/)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md_即装即用-1B6B52.svg)](SKILL.md)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](https://www.python.org/)
-[![Zero-GPU Polish](https://img.shields.io/badge/Zero--GPU-3s%20Studio%20Polish-10B981.svg)]()
 
 ---
 
-## ⚡ 0. 普通创作者最快上手（零安装 / 零 Python / 零显卡 / 100% 本地离线）
+## ⚡ 0. 普通创作者最快上手（零显卡 / 免安装 / 100% 本地离线）
 
-**不需要 NVIDIA 显卡、不需要装 Python、不需要下几十 G 大模型、音频绝不上传服务器！** 无论你的配音来自 **剪映、豆包、VoxCPM2、Qwen3-TTS、IndexTTS-2 还是 Fish Speech**，以下三种方式任选其一，3 秒洗去“塑料客服味”：
+👉 **直接打开免安装网页工作台（音频绝不上传服务器）**：**[https://yanspros.github.io/VoiceGraft/](https://yanspros.github.io/VoiceGraft/)**
 
-- **方式 ① 浏览器直接打开（最省事，先听 4 组真实人声对比，再 3 秒免费洗音）**：👉 **[https://yanspros.github.io/VoiceGraft/](https://yanspros.github.io/VoiceGraft/)**
-  - 打开 1 秒即可试听 **4 组 100% 本人实测前后对比**（4 招去塑料味总对比 / **音色语气嫁接 Mode B 4 种气场对比** / 卧室去闷糊 / 0.5x 慢放防吞字），并支持直接把你的 `.wav/.mp3/.m4a` 拖进去洗音对比导出 48kHz WAV！
-- **方式 ② 断网也能用的单文件离线版**：前往 **[Releases 最新版](https://github.com/yanspros/VoiceGraft/releases/latest)** 下载 `VoiceGraft_zero_install_offline.html`（内置真实人声试洗示例，双击即开，另附剪映 10 段滑块高清手写抄作业图）
-- **方式 ③ 命令行 / 批量脚本党（纯 CPU）**：
+解决 3 个**剪映根本做不到或做得很烂**的真实痛点：
+1. **① 批量洗音 + 砍句中呆滞停顿（绝不吞字头）+ 一键拼整轨导 `.srt`**：一次性拖入 1~50 条 AI 配音（剪映/豆包/IndexTTS/VoxCPM/Qwen3 均可），自动把呆板长停顿（`>0.32s`）压回自然呼吸气口并保留 `55ms` 字头 + `95ms` 字尾防吞字垫，同时完成棚录洗音与逐句音量拉平，一键导出 **48kHz 整轨成片 WAV + 精准句级 `.srt` 字幕**，直接拖进剪映省下 30 分钟！
+2. **② 克隆前 10 秒参考音体检仪 & 黄金干声生成器**：支持现场开麦录 10 秒或拖入录音，一秒抓出**微信转发压缩砍高频、空调风扇底噪超标、喷麦破音、卧室闷糊驻波**，一键导出带首尾 `0.35s` 干净空白的 **48kHz 黄金参考干声 WAV**。
+3. **③ 真人实测对比墙**：内置 4 组 100% 本人音色公平对比试听（4 招去塑料味 / 音色语气嫁接 4 种气场 / 卧室去闷糊 / 0.5x 慢放防吞字）。
+
+### 🤖 用 Claude Code / Codex / Antigravity？一句话安装 `SKILL.md`
+把本仓库地址 `https://github.com/yanspros/VoiceGraft` 发给你的 AI 助手，直接说：**“帮我安装 VoiceGraft skill，帮我体检干声并批量精修这一批 AI 配音导成 SRT”**。
+
+### 💻 命令行快速调用（纯 CPU 零显卡）
 
 ```bash
 git clone https://github.com/yanspros/VoiceGraft.git
 cd VoiceGraft
 pip install -e .
 
-# 方式 A：标准 4 段纯数学大振膜电容麦平滑 EQ + 55ms/95ms 防吞字保护垫
-voicegraft polish -i any_ai_voice.wav -o studio_out.wav
+# 1. 参考音 4 项声学体检 + 一键导出黄金参考干声（含首尾 0.35s 静音垫）
+voicegraft check -i my_ref.wav --export-clean golden_ref_48k.wav
 
-# 方式 B：线性相位 FIR 目标频响模式（0 相位失真，100% 纯数学曲线、0 外部人声样本）
-voicegraft polish -i any_ai_voice.wav -o studio_fir.wav --profile studio_fir
+# 2. 单条 AI 长配音：棚录洗音 + 砍句中呆滞停顿（保留 55ms/95ms 防吞字）
+voicegraft polish -i raw_narration.wav -o studio_out.wav --compress-pauses
 
-# 方式 C：不安装直接跑单文件脚本（或直接把音频拖到 一键洗音_拖入WAV即可.bat）
-python scripts/polish_wav.py -i any_ai_voice.wav -o studio_out.wav
+# 3. 批量 2~50 条配音文件夹：统一洗音 + 砍停顿 + 拼成整轨 48kHz WAV + 生成精准 .srt
+voicegraft batch -i ./clips_folder -o ./out_master --gap 0.18 --captions script_lines.txt
 ```
 
 > **核心声学参数（Ep03 视频同款，可直接在剪映 / Audacity 手动抄作业）**：

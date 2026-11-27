@@ -3,21 +3,23 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VoiceGraft · 免费 AI 配音去 AI 味工具（真人实测对比 + 3 秒在线洗音）</title>
+<title>VoiceGraft v1.0 · AI 配音质检、防吞字精修与批量导 SRT 工作台</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231b6b52'/><path d='M16 6a4 4 0 0 0-4 4v6a4 4 0 0 0 8 0v-6a4 4 0 0 0-4-4zm-7 9v1a7 7 0 0 0 14 0v-1' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/><line x1='16' y1='23' x2='16' y2='27' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/></svg>" />
 <style>
   :root {
     --bg: #f4f0e8;
     --panel: #fcfaf5;
     --panel-alt: #ece6d9;
-    --ink: #1b1e23;
-    --ink-soft: #595f6a;
+    --ink: #1a1d22;
+    --ink-soft: #585f6a;
     --line: #dad2c3;
     --line-strong: #beb4a1;
     --accent: #c8521a;
     --accent-soft: #f8e5d9;
     --studio: #1b6b52;
     --studio-soft: #dcf0e8;
+    --warn: #a66208;
+    --warn-soft: #fbedd4;
     --danger: #b52b27;
     --danger-soft: #f9dedc;
     --mono: ui-monospace, "Cascadia Mono", "Consolas", "SFMono-Regular", monospace;
@@ -26,763 +28,279 @@
 
   * { box-sizing: border-box; }
   html, body {
-    margin: 0;
-    padding: 0;
+    margin: 0; padding: 0;
     background:
-      radial-gradient(circle at 10% 0%, rgba(200, 82, 26, 0.06), transparent 40%),
-      radial-gradient(circle at 90% 8%, rgba(27, 107, 82, 0.06), transparent 36%),
+      radial-gradient(circle at 8% 0%, rgba(200, 82, 26, 0.06), transparent 38%),
+      radial-gradient(circle at 92% 6%, rgba(27, 107, 82, 0.06), transparent 35%),
       var(--bg);
     color: var(--ink);
     font-family: var(--sans);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 24px 18px 54px; }
 
-  .wrap {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 26px 18px 56px;
-  }
-
-  /* Header */
+  /* Topbar */
   .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 14px;
-    padding-bottom: 18px;
-    border-bottom: 2px solid var(--ink);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px;
+    padding-bottom: 16px; border-bottom: 2px solid var(--ink);
   }
-  .brand-kicker {
-    font-size: 12.5px;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-    font-weight: 800;
+  .kicker { font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: 0.05em; }
+  .title { margin: 3px 0 0; font-size: clamp(23px, 3.6vw, 33px); font-weight: 900; letter-spacing: -0.02em; line-height: 1.15; }
+  .sub { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
+  .stamp {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+    background: var(--studio-soft); border: 1px solid rgba(27, 107, 82, 0.28);
+    color: var(--studio); font-size: 12.5px; font-weight: 700; border-radius: 7px; white-space: nowrap;
   }
-  .brand-title {
-    margin: 4px 0 0;
-    font-size: clamp(24px, 3.8vw, 34px);
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    line-height: 1.15;
-  }
-  .brand-sub {
-    margin: 6px 0 0;
-    color: var(--ink-soft);
-    font-size: 14.5px;
-  }
-  .privacy-stamp {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 13px;
-    background: var(--studio-soft);
-    border: 1px solid rgba(27, 107, 82, 0.28);
-    color: var(--studio);
-    font-size: 12.5px;
-    font-weight: 700;
-    border-radius: 7px;
-    white-space: nowrap;
-  }
-  .dot-live {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--studio);
-    flex: none;
-  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--studio); }
 
-  /* Section Headings */
-  .sec-head {
-    margin: 26px 0 12px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
+  /* 3-Tab Primary Navigation */
+  .nav-tabs {
+    margin-top: 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
   }
-  .sec-title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: -0.01em;
-  }
-  .sec-sub {
-    font-size: 13.5px;
-    color: var(--ink-soft);
-  }
-
-  /* Real Demo Wall */
-  .demo-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-  }
-  @media (max-width: 780px) {
-    .demo-grid { grid-template-columns: 1fr; }
-  }
-  .demo-card {
-    background: var(--panel);
-    border: 1.5px solid var(--line);
-    border-radius: 12px;
-    padding: 16px 17px 15px;
-    box-shadow: 0 3px 0 rgba(27, 30, 35, 0.04);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .demo-card.featured {
-    border-color: rgba(200, 82, 26, 0.45);
-    background: #fffcf7;
-  }
-  .demo-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .demo-badge {
-    font-size: 11.5px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 5px;
-    background: var(--accent-soft);
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .demo-badge.green {
-    background: var(--studio-soft);
-    color: var(--studio);
-  }
-  .demo-dur {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--ink-soft);
-    white-space: nowrap;
-  }
-  .demo-title {
-    margin: 0;
-    font-size: 16.5px;
-    font-weight: 900;
-    line-height: 1.3;
-  }
-  .demo-desc {
-    margin: 0;
-    font-size: 13px;
-    color: var(--ink-soft);
-  }
-  .demo-quote {
-    font-size: 13px;
-    color: #3d424b;
-    background: var(--panel-alt);
-    padding: 7px 10px;
-    border-radius: 7px;
-    line-height: 1.45;
-  }
-  .demo-btns {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-  .track-btn {
-    appearance: none;
-    border: 1.5px solid var(--line-strong);
-    background: #fff;
-    color: var(--ink);
-    border-radius: 8px;
-    padding: 9px 10px;
-    font-family: var(--sans);
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    text-align: left;
-    display: flex;
-    align-items: center;
-    gap: 7px;
+  @media (max-width: 760px) { .nav-tabs { grid-template-columns: 1fr; } }
+  .nav-tab {
+    appearance: none; text-align: left; cursor: pointer; font-family: var(--sans);
+    border: 1.5px solid var(--line-strong); background: var(--panel); color: var(--ink);
+    border-radius: 11px; padding: 13px 14px;
     transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   }
-  .track-btn:hover {
-    border-color: var(--ink);
-    background: #faf7f0;
+  .nav-tab:hover { border-color: var(--ink); }
+  .nav-tab.active { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .nav-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; font-weight: 900; }
+  .nav-pill {
+    font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px;
+    background: var(--studio-soft); color: var(--studio); white-space: nowrap;
   }
-  .track-btn .t-icon {
-    font-size: 11px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--panel-alt);
-    color: var(--ink);
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-  }
-  .track-btn.is-before.playing {
-    background: var(--danger);
-    border-color: var(--danger);
-    color: #fff;
-  }
-  .track-btn.is-before.playing .t-icon {
-    background: rgba(255, 255, 255, 0.22);
-    color: #fff;
-  }
-  .track-btn.is-after.playing {
-    background: var(--studio);
-    border-color: var(--studio);
-    color: #fff;
-  }
-  .track-btn.is-after.playing .t-icon {
-    background: rgba(255, 255, 255, 0.22);
-    color: #fff;
-  }
-  .demo-prog {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: auto;
-    padding-top: 2px;
-  }
-  .prog-bar {
-    flex: 1;
-    height: 6px;
-    border-radius: 99px;
-    background: var(--panel-alt);
-    overflow: hidden;
-  }
-  .prog-fill {
-    height: 100%;
-    width: 0%;
-    background: var(--studio);
-    transition: width 0.08s linear;
-  }
-  .prog-fill.before-color { background: var(--danger); }
-  .prog-txt {
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: var(--ink-soft);
-    min-width: 78px;
-    text-align: right;
-  }
-  .demo-foot-action {
-    margin-top: 2px;
-  }
+  .nav-tab.active .nav-pill { background: rgba(59, 224, 166, 0.22); color: #7ef4c8; }
+  .nav-pill.orange { background: var(--accent-soft); color: var(--accent); }
+  .nav-tab.active .nav-pill.orange { background: rgba(255, 167, 118, 0.24); color: #ffc5a3; }
+  .nav-sub { display: block; font-size: 12px; margin-top: 4px; opacity: 0.78; }
 
-  /* Buttons */
+  .pane { display: none; margin-top: 16px; }
+  .pane.active { display: block; }
+
+  /* Cards & Buttons */
+  .card {
+    background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 18px 18px 16px; box-shadow: 0 3px 0 rgba(27, 30, 35, 0.04);
+  }
   .btn {
-    appearance: none;
-    border: 1.5px solid var(--ink);
-    background: var(--ink);
-    color: #fff;
-    padding: 9px 16px;
-    border-radius: 8px;
-    font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 800;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    transition: opacity 0.15s ease, transform 0.1s ease, background-color 0.15s ease;
+    appearance: none; border: 1.5px solid var(--ink); background: var(--ink); color: #fff;
+    padding: 9px 15px; border-radius: 8px; font-family: var(--sans); font-size: 13.5px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: opacity 0.15s ease, transform 0.1s ease;
   }
   .btn:hover { opacity: 0.92; }
   .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .btn-secondary {
-    background: #fff;
-    color: var(--ink);
-    border-color: var(--line-strong);
-  }
+  .btn-secondary { background: #fff; color: var(--ink); border-color: var(--line-strong); }
   .btn-secondary:hover { background: var(--panel-alt); opacity: 1; }
-  .btn-studio {
-    background: var(--studio);
-    border-color: var(--studio);
-    color: #fff;
-  }
-  .btn-accent {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-  }
-  .btn-sm { padding: 6px 12px; font-size: 13px; }
-  .btn-block { width: 100%; }
+  .btn-studio { background: var(--studio); border-color: var(--studio); color: #fff; }
+  .btn-accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; }
 
-  /* Workbench Tabs */
-  .wb-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  @media (max-width: 600px) {
-    .wb-tabs { grid-template-columns: 1fr; }
-  }
-  .wb-tab {
-    appearance: none;
-    border: 1.5px solid var(--line-strong);
-    background: var(--panel);
-    color: var(--ink-soft);
-    border-radius: 10px;
-    padding: 12px 14px;
-    text-align: left;
-    cursor: pointer;
-    font-family: var(--sans);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-  .wb-tab:hover { border-color: var(--ink); }
-  .wb-tab.active {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: #fff;
-  }
-  .wb-tab-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 15px;
-    font-weight: 900;
-  }
-  .wb-tab-pill {
-    font-size: 11px;
-    font-weight: 800;
-    padding: 2px 7px;
-    border-radius: 4px;
-    background: var(--studio-soft);
-    color: var(--studio);
-    white-space: nowrap;
-  }
-  .wb-tab.active .wb-tab-pill {
-    background: rgba(59, 224, 166, 0.22);
-    color: #7df3c6;
-  }
-  .wb-tab-pill.gpu {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .wb-tab.active .wb-tab-pill.gpu {
-    background: rgba(255, 163, 114, 0.24);
-    color: #ffc29e;
-  }
-  .wb-tab-sub {
-    display: block;
-    font-size: 12px;
-    margin-top: 3px;
-    opacity: 0.82;
-  }
-  .wb-pane { display: none; }
-  .wb-pane.active { display: block; }
-
-  /* Voice Grafting Plain-Language Studio */
-  .graft-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-  @media (max-width: 740px) {
-    .graft-grid { grid-template-columns: 1fr; }
-  }
-  .graft-step {
-    background: #fff;
-    border: 1.5px solid var(--line);
-    border-radius: 10px;
-    padding: 13px 14px;
-  }
-  .graft-step-label {
-    font-size: 13.5px;
-    font-weight: 900;
-    margin-bottom: 8px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .graft-step-tip {
-    font-size: 12px;
-    color: var(--ink-soft);
-    margin-bottom: 9px;
-  }
-  .file-pill {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 9px 11px;
-    border: 1.5px dashed var(--line-strong);
-    border-radius: 8px;
-    background: #faf7f0;
-    font-size: 12.5px;
-    cursor: pointer;
-  }
-  .file-pill:hover { border-color: var(--accent); }
-  .style-picks {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
-    margin-bottom: 9px;
-  }
-  @media (max-width: 520px) {
-    .style-picks { grid-template-columns: 1fr; }
-  }
-  .style-chip {
-    border: 1.5px solid var(--line);
-    background: #faf7f0;
-    border-radius: 8px;
-    padding: 8px 9px;
-    text-align: left;
-    cursor: pointer;
-    font-family: var(--sans);
-  }
-  .style-chip.active {
-    border-color: var(--studio);
-    background: var(--studio-soft);
-  }
-  .style-chip strong { display: block; font-size: 12.5px; color: var(--ink); }
-  .style-chip span { display: block; font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
-  .graft-textarea {
-    width: 100%;
-    min-height: 78px;
-    padding: 10px 12px;
-    border: 1.5px solid var(--line-strong);
-    border-radius: 8px;
-    font-family: var(--sans);
-    font-size: 13.5px;
-    line-height: 1.5;
-    resize: vertical;
-    background: #fff;
-    color: var(--ink);
-  }
-  .graft-textarea:focus { outline: none; border-color: var(--accent); }
-  .graft-actions {
-    margin-top: 14px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-  }
-  .graft-result {
-    margin-top: 14px;
-    padding: 13px 14px;
-    border-radius: 9px;
-    border: 1.5px solid var(--line);
-    background: #fff;
-    display: none;
-  }
-  .graft-result.visible { display: block; }
-  .cmd-box {
-    margin-top: 9px;
-    background: #1d2126;
-    color: #dbe4ef;
-    font-family: var(--mono);
-    font-size: 12px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    overflow-x: auto;
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-
-  /* Workbench Card */
-  .card {
-    background: var(--panel);
-    border: 1.5px solid var(--line);
-    border-radius: 12px;
-    padding: 18px 18px 16px;
-    box-shadow: 0 3px 0 rgba(27, 30, 35, 0.04);
-  }
   .dropzone {
-    padding: 26px 20px;
-    background: #fff;
-    border: 2px dashed var(--line-strong);
-    border-radius: 11px;
-    text-align: center;
-    cursor: pointer;
+    padding: 24px 18px; background: #fff; border: 2px dashed var(--line-strong);
+    border-radius: 11px; text-align: center; cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
-  .dropzone:hover, .dropzone.dragover {
-    border-color: var(--accent);
-    background: #fffaf5;
-  }
-  .drop-main {
-    font-size: 17px;
-    font-weight: 800;
-    margin: 0;
-  }
-  .drop-hint {
-    margin: 5px 0 14px;
-    font-size: 13px;
-    color: var(--ink-soft);
-  }
-  .drop-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-  }
+  .dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: #fffaf5; }
+  .drop-main { font-size: 16.5px; font-weight: 900; margin: 0; }
+  .drop-hint { margin: 5px 0 13px; font-size: 13px; color: var(--ink-soft); }
+  .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
 
   .status-bar {
-    margin-top: 12px;
-    padding: 9px 13px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    display: none;
+    margin-top: 12px; padding: 9px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; display: none;
   }
   .status-bar.show { display: block; }
   .status-bar.info { background: var(--accent-soft); color: #8c360d; }
   .status-bar.ok { background: var(--studio-soft); color: var(--studio); }
   .status-bar.err { background: var(--danger-soft); color: var(--danger); }
 
-  /* Presets */
-  .preset-row {
-    margin-top: 15px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+  /* Tab 1: Options & Batch Stitch */
+  .opts-strip {
+    margin-top: 14px; padding: 12px 14px; background: #fff; border: 1.5px solid var(--line);
+    border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; font-size: 13px;
   }
-  @media (max-width: 640px) {
-    .preset-row { grid-template-columns: 1fr; }
-  }
-  .preset-btn {
-    text-align: left;
-    padding: 11px 12px;
-    border-radius: 9px;
-    border: 1.5px solid var(--line);
-    background: #fff;
-    cursor: pointer;
-    font-family: var(--sans);
-    transition: border-color 0.15s ease, background-color 0.15s ease;
-  }
-  .preset-btn:hover { border-color: var(--ink-soft); }
-  .preset-btn.active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-  }
-  .preset-name {
-    display: block;
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--ink);
-    white-space: nowrap;
-  }
-  .preset-desc {
-    display: block;
-    font-size: 12px;
-    color: var(--ink-soft);
-    margin-top: 3px;
+  .opts-strip label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; cursor: pointer; }
+  .opts-strip select {
+    padding: 5px 9px; border-radius: 6px; border: 1.5px solid var(--line-strong);
+    font-family: var(--sans); font-size: 12.5px; font-weight: 700; background: #faf7f0; color: var(--ink);
   }
 
-  /* Active Audition Player */
-  .audition-panel {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1.5px solid var(--line);
-    display: none;
+  .result-banner {
+    margin-top: 15px; padding: 12px 14px; border-radius: 9px;
+    background: var(--studio-soft); border: 1px solid rgba(27, 107, 82, 0.3);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
   }
-  .audition-panel.visible { display: block; }
-  .audition-top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 11px;
-  }
-  .audition-name {
-    font-size: 15px;
-    font-weight: 900;
-  }
-  .audition-summary {
-    font-size: 12.5px;
-    color: var(--studio);
-    font-weight: 700;
-  }
+  .result-banner-main { font-size: 14px; font-weight: 900; color: var(--studio); }
 
   .ab-switch {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: var(--panel-alt);
-    padding: 4px;
-    border-radius: 9px;
-    gap: 4px;
-    margin-bottom: 11px;
+    display: grid; grid-template-columns: 1fr 1fr; background: var(--panel-alt);
+    padding: 4px; border-radius: 9px; gap: 4px; margin: 12px 0 10px;
   }
   .ab-btn {
-    border: none;
-    background: transparent;
-    padding: 10px 12px;
-    border-radius: 7px;
-    font-family: var(--sans);
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--ink-soft);
-    cursor: pointer;
+    border: none; background: transparent; padding: 9px 12px; border-radius: 7px;
+    font-family: var(--sans); font-size: 13.5px; font-weight: 800; color: var(--ink-soft); cursor: pointer;
   }
   .ab-btn.active-raw { background: var(--danger); color: #fff; }
   .ab-btn.active-studio { background: var(--studio); color: #fff; }
 
-  .wave-wrap {
-    background: #1d2126;
-    border-radius: 9px;
-    padding: 9px;
-    margin-bottom: 11px;
-    cursor: pointer;
+  .wave-wrap { background: #1d2126; border-radius: 9px; padding: 9px; margin-bottom: 11px; cursor: pointer; }
+  .wave-wrap canvas { width: 100%; height: 90px; display: block; }
+  .wave-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: #b7bec8; margin-top: 5px; }
+
+  .transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  /* Clip table + inline SRT editor */
+  .clips-box { margin-top: 16px; padding-top: 14px; border-top: 1.5px solid var(--line); }
+  .clips-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 9px; }
+  .clips-head strong { font-size: 14px; }
+  .clip-row {
+    display: grid; grid-template-columns: 32px 1.1fr 1.6fr auto; gap: 8px; align-items: center;
+    padding: 8px 10px; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 7px; font-size: 12.5px;
   }
-  .wave-wrap canvas { width: 100%; height: 92px; display: block; }
-  .wave-meta {
-    display: flex;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 11.5px;
-    color: #b7bec8;
-    margin-top: 5px;
+  @media (max-width: 720px) { .clip-row { grid-template-columns: 1fr; } }
+  .clip-idx {
+    width: 26px; height: 26px; border-radius: 6px; background: var(--panel-alt);
+    display: grid; place-items: center; font-family: var(--mono); font-weight: 800; font-size: 12px;
+  }
+  .clip-meta-name { font-weight: 800; word-break: break-all; }
+  .clip-meta-sub { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+  .clip-srt-input {
+    width: 100%; padding: 6px 9px; border: 1px solid var(--line-strong); border-radius: 6px;
+    font-family: var(--sans); font-size: 12.5px; background: #faf7f0; color: var(--ink);
+  }
+  .clip-srt-input:focus { outline: none; border-color: var(--accent); background: #fff; }
+  .clip-ops { display: flex; gap: 5px; flex-wrap: wrap; }
+
+  .paste-srt-box {
+    margin-top: 10px; display: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+  }
+  .paste-srt-box.open { display: block; }
+  .paste-srt-box textarea {
+    width: 100%; min-height: 76px; padding: 8px; border: 1px solid var(--line-strong);
+    border-radius: 6px; font-family: var(--sans); font-size: 13px; resize: vertical;
   }
 
-  .transport {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 9px;
+  /* Tab 2: Reference Audio QA Inspector */
+  .rec-bar {
+    margin-top: 12px; padding: 12px 14px; border-radius: 9px; background: #fff7f3;
+    border: 1.5px solid rgba(200, 82, 26, 0.35); display: none;
   }
+  .rec-bar.active { display: block; }
+  .vu-track { height: 10px; border-radius: 99px; background: var(--panel-alt); overflow: hidden; margin: 8px 0; }
+  .vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1b6b52, #e0911b, #b52b27); transition: width 0.06s linear; }
 
-  /* Queue */
-  .queue-box {
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px dashed var(--line);
-    display: none;
+  .qa-report { margin-top: 16px; display: none; }
+  .qa-report.visible { display: block; }
+  .qa-hero {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    padding: 15px 16px; border-radius: 10px; background: #fff; border: 1.5px solid var(--line); margin-bottom: 13px;
   }
-  .queue-box.visible { display: block; }
-  .queue-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 13px;
-    font-weight: 800;
+  .score-ring {
+    min-width: 82px; height: 64px; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; font-weight: 900; padding: 0 12px;
   }
-  .queue-list { display: flex; flex-direction: column; gap: 7px; }
-  .queue-item {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 11px;
-    border: 1.5px solid var(--line);
-    border-radius: 8px;
-    background: #fff;
-    font-size: 13px;
-  }
-  .queue-item.selected {
-    border-color: var(--studio);
-    background: #f3fbf7;
-  }
+  .score-ring.pass { background: var(--studio-soft); color: var(--studio); }
+  .score-ring.warn { background: var(--warn-soft); color: var(--warn); }
+  .score-ring.fail { background: var(--danger-soft); color: var(--danger); }
+  .score-num { font-size: 26px; line-height: 1; font-family: var(--mono); }
+  .score-lbl { font-size: 11px; margin-top: 3px; }
 
-  /* Collapsible Advanced Controls */
-  details.advanced {
-    margin-top: 15px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: #faf7f0;
-    padding: 10px 14px;
+  .qa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin-bottom: 13px; }
+  @media (max-width: 680px) { .qa-grid { grid-template-columns: 1fr; } }
+  .qa-item {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 9px; padding: 12px 13px;
   }
-  details.advanced summary {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--ink-soft);
-    cursor: pointer;
-    user-select: none;
-  }
-  .adv-body { margin-top: 13px; }
-  .eq-box {
-    background: #1d2126;
-    border-radius: 8px;
-    padding: 9px 9px 5px;
-    margin-bottom: 13px;
-  }
-  .eq-box svg { width: 100%; height: 126px; display: block; }
-  .slider-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 11px 16px;
-  }
-  @media (max-width: 720px) {
-    .slider-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 480px) {
-    .slider-grid { grid-template-columns: 1fr; }
-  }
-  .ctrl label {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px;
-    font-size: 12.5px;
-    font-weight: 700;
-    margin-bottom: 4px;
-    white-space: nowrap;
-  }
-  .ctrl label span.val {
-    font-family: var(--mono);
-    color: var(--accent);
-    flex-shrink: 0;
-  }
-  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; margin: 0; }
-  .adv-foot {
-    margin-top: 11px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    font-size: 12.5px;
-  }
-  .adv-foot label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+  .qa-item.pass { border-left: 5px solid var(--studio); }
+  .qa-item.warn { border-left: 5px solid var(--warn); }
+  .qa-item.fail { border-left: 5px solid var(--danger); background: #fff9f9; }
+  .qa-item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 900; font-size: 13.5px; }
+  .qa-tag { font-size: 11.5px; font-weight: 800; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+  .qa-tag.pass { background: var(--studio-soft); color: var(--studio); }
+  .qa-tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .qa-tag.fail { background: var(--danger-soft); color: var(--danger); }
+  .qa-item-body { margin-top: 5px; font-size: 12.5px; color: var(--ink-soft); }
 
-  /* Jianying Manual Cheat Sheet */
+  .spec-box { background: #1d2126; border-radius: 9px; padding: 9px 10px 7px; margin-bottom: 13px; }
+  .spec-box canvas { width: 100%; height: 96px; display: block; }
+  .spec-cap { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: #aeb6c2; margin-top: 4px; }
+
+  /* Tab 3: Real Demo Wall & Jianying Card */
+  .demo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (max-width: 760px) { .demo-grid { grid-template-columns: 1fr; } }
+  .demo-card {
+    background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 15px 16px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .demo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .demo-badge { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); }
+  .demo-badge.green { background: var(--studio-soft); color: var(--studio); }
+  .demo-title { margin: 0; font-size: 16px; font-weight: 900; }
+  .demo-desc { margin: 0; font-size: 13px; color: var(--ink-soft); }
+  .demo-quote { font-size: 13px; color: #3d424b; background: var(--panel-alt); padding: 7px 10px; border-radius: 7px; }
+  .demo-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .track-btn {
+    appearance: none; border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 9px 10px; font-family: var(--sans); font-size: 12.5px; font-weight: 800;
+    cursor: pointer; text-align: left; display: flex; align-items: center; gap: 7px;
+  }
+  .track-btn:hover { border-color: var(--ink); background: #faf7f0; }
+  .track-btn .t-icon {
+    width: 18px; height: 18px; border-radius: 50%; background: var(--panel-alt);
+    display: inline-grid; place-items: center; font-size: 10px; flex: none;
+  }
+  .track-btn.is-before.playing { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .track-btn.is-after.playing { background: var(--studio); border-color: var(--studio); color: #fff; }
+  .track-btn.playing .t-icon { background: rgba(255,255,255,0.22); color: #fff; }
+  .demo-prog { display: flex; align-items: center; gap: 9px; margin-top: auto; }
+  .prog-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--panel-alt); overflow: hidden; }
+  .prog-fill { height: 100%; width: 0%; background: var(--studio); }
+  .prog-fill.before-color { background: var(--danger); }
+  .prog-txt { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); min-width: 72px; text-align: right; }
+
   .cheatsheet {
-    margin-top: 22px;
-    background: var(--panel);
-    border: 1.5px solid var(--line);
-    border-left: 5px solid var(--accent);
-    border-radius: 10px;
-    padding: 16px 18px;
+    margin-top: 16px; background: var(--panel); border: 1.5px solid var(--line);
+    border-left: 5px solid var(--accent); border-radius: 10px; padding: 15px 17px;
   }
-  .cheatsheet h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 900; }
-  .cheat-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-top: 10px;
-  }
-  @media (max-width: 720px) {
-    .cheat-grid { grid-template-columns: repeat(2, 1fr); }
-  }
-  .cheat-pill {
-    background: #fff;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 10px 11px;
-  }
-  .cheat-pill.warn {
-    background: var(--danger-soft);
-    border-color: rgba(181, 43, 39, 0.35);
-  }
-  .cheat-freq { font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--ink-soft); }
-  .cheat-val { font-size: 17px; font-weight: 900; margin: 2px 0; }
+  .cheatsheet h3 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }
+  .cheat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 9px; }
+  @media (max-width: 720px) { .cheat-grid { grid-template-columns: repeat(2, 1fr); } }
+  .cheat-pill { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; }
+  .cheat-pill.warn { background: var(--danger-soft); border-color: rgba(181, 43, 39, 0.35); }
+  .cheat-freq { font-family: var(--mono); font-size: 11.5px; font-weight: 800; color: var(--ink-soft); }
+  .cheat-val { font-size: 16.5px; font-weight: 900; margin: 2px 0; }
   .cheat-pill.warn .cheat-val { color: var(--danger); }
   .cheat-why { font-size: 12px; color: var(--ink-soft); }
 
+  details.advanced {
+    margin-top: 14px; border: 1px solid var(--line); border-radius: 9px; background: #faf7f0; padding: 9px 13px;
+  }
+  details.advanced summary { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); cursor: pointer; }
+  .slider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; margin-top: 11px; }
+  @media (max-width: 680px) { .slider-grid { grid-template-columns: repeat(2, 1fr); } }
+  .ctrl label { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; margin-bottom: 3px; white-space: nowrap; }
+  .ctrl label span.val { font-family: var(--mono); color: var(--accent); }
+  .ctrl input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; }
+
+  .skill-strip {
+    margin-top: 16px; padding: 13px 16px; border-radius: 10px;
+    background: #fff; border: 1.5px solid var(--line);
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px;
+  }
+  .skill-code {
+    font-family: var(--mono); font-size: 12px; background: #1d2126; color: #dbe4ef;
+    padding: 5px 10px; border-radius: 6px;
+  }
+
   footer {
-    margin-top: 26px;
-    padding-top: 14px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12.5px;
-    color: var(--ink-soft);
+    margin-top: 24px; padding-top: 13px; border-top: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-soft);
   }
   footer a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 </style>
@@ -791,365 +309,264 @@
 <div class="wrap">
   <header class="topbar">
     <div>
-      <div class="brand-kicker">VOICEGRAFT · AI声音实验室免费开源</div>
-      <h1 class="brand-title">AI 配音去 AI 味工具 &amp; 真实效果演示</h1>
-      <p class="brand-sub">先听真实前后对比，再把你的配音拖进来——3 秒洗掉塑料客服味，全部在你的电脑/手机本地处理，绝不上传音频。</p>
+      <div class="kicker">VOICEGRAFT v1.0 · AI声音实验室免费开源</div>
+      <h1 class="title">AI 配音质检、防吞字精修与批量导 SRT 工作台</h1>
+      <p class="sub">专治剪映干不了的 AI 配音痛点：批量砍呆滞停顿不吞字、一键拼整轨导字幕、克隆前 10 秒参考音体检。全部在本地跑完，绝不上传音频。</p>
     </div>
-    <div class="privacy-stamp">
-      <span class="dot-live"></span>
-      <span>免费免安装 · 本地离线保护隐私</span>
-    </div>
+    <div class="stamp"><span class="dot"></span><span>免费免安装 · 100% 本地离线运算</span></div>
   </header>
 
-  <!-- 1. REAL AUDIO SHOWCASE -->
-  <div class="sec-head">
-    <h2 class="sec-title">第一步：直接听真实前后对比（100% 本人声音实测）</h2>
-    <span class="sec-sub">全部统一音量公平对比，播到一半直接点另一个按钮可无缝切换听差距</span>
-  </div>
-
-  <section class="demo-grid" id="demoGrid">
-    <!-- Demo 1 -->
-    <article class="demo-card featured" data-card="demo1">
-      <div class="demo-top">
-        <span class="demo-badge">效果 1 · 一键去塑料味</span>
-        <span class="demo-dur">5.5 秒实测</span>
-      </div>
-      <h3 class="demo-title">同一句话：塑料客服音 → 电影棚录大片</h3>
-      <p class="demo-desc">不换付费模型、不充会员，只做 4 步声学洗音，声音立刻从干瘪闷糊变得贴耳有质感。</p>
-      <div class="demo-quote">台词：“2026年11月，那通凌晨三点的电话，我真的不敢接。”</div>
-      <div class="demo-btns">
-        <button type="button" class="track-btn is-before" data-src="demos/demo1_hero_before.mp3" data-sync="true">
-          <span class="t-icon">▶</span><span>听洗前：塑料闷糊</span>
-        </button>
-        <button type="button" class="track-btn is-after" data-src="demos/demo1_hero_after.mp3" data-sync="true">
-          <span class="t-icon">▶</span><span>听洗后：棚录大片</span>
-        </button>
-      </div>
-      <div class="demo-prog">
-        <div class="prog-bar"><div class="prog-fill"></div></div>
-        <span class="prog-txt">点击试听</span>
-      </div>
-    </article>
-
-    <!-- Demo 2: VoiceGraft Prosody Grafting -->
-    <article class="demo-card featured" data-card="demo2">
-      <div class="demo-top">
-        <span class="demo-badge green">效果 2 · 音色语气嫁接</span>
-        <span class="demo-dur">100% 本人音色</span>
-      </div>
-      <h3 class="demo-title">还是你自己的声音，但彻底告别“平淡念经”</h3>
-      <p class="demo-desc">自己录的干声克隆出来总像念课文？把好听的解说停顿和重音嫁接到你的音色上，听听同一人怎么换出不同气场。</p>
-      <div class="demo-quote">台词：“一段十秒的本人原声，八个开源语音模型同台竞技，猜猜哪个是我本人，哪个是 AI？”</div>
-      <div class="demo-btns">
-        <button type="button" class="track-btn is-before" data-src="demos/demo2_graft_before.mp3" data-sync="false">
-          <span class="t-icon">▶</span><span>改前：平淡念稿</span>
-        </button>
-        <button type="button" class="track-btn is-after" data-src="demos/demo2_graft_after.mp3" data-sync="false">
-          <span class="t-icon">▶</span><span>改后：高能紧凑解说</span>
-        </button>
-        <button type="button" class="track-btn is-after" data-src="demos/demo2_graft_style_relaxed.mp3" data-sync="false">
-          <span class="t-icon">▶</span><span>同音色：松弛播客感</span>
-        </button>
-        <button type="button" class="track-btn is-after" data-src="demos/demo2_graft_style_studio.mp3" data-sync="false">
-          <span class="t-icon">▶</span><span>同音色：磁性棚录感</span>
-        </button>
-      </div>
-      <div class="demo-prog">
-        <div class="prog-bar"><div class="prog-fill"></div></div>
-        <span class="prog-txt">点击试听</span>
-      </div>
-    </article>
-
-    <!-- Demo 3: Bedroom de-box + load into workbench -->
-    <article class="demo-card" data-card="demo3">
-      <div class="demo-top">
-        <span class="demo-badge">效果 3 · 撕掉卧室棉被味</span>
-        <span class="demo-dur">8.1 秒实测</span>
-      </div>
-      <h3 class="demo-title">没换麦克风，直接从出租屋走进录音棚</h3>
-      <p class="demo-desc">专门切掉卧室常见的浑浊闷糊声，补出清晰通透感。你还可以直接把这段原声送到下面洗音台亲手试洗。</p>
-      <div class="demo-quote">台词：“现在这段声音没换任何麦克风，直接从出租屋走进专业录音棚。”</div>
-      <div class="demo-btns">
-        <button type="button" class="track-btn is-before" data-src="demos/demo3_bedroom_before.mp3" data-sync="true">
-          <span class="t-icon">▶</span><span>听洗前：卧室闷糊</span>
-        </button>
-        <button type="button" class="track-btn is-after" data-src="demos/demo3_bedroom_after.mp3" data-sync="true">
-          <span class="t-icon">▶</span><span>听洗后：清亮棚录</span>
-        </button>
-      </div>
-      <div class="demo-prog">
-        <div class="prog-bar"><div class="prog-fill"></div></div>
-        <span class="prog-txt">点击试听</span>
-      </div>
-      <div class="demo-foot-action">
-        <button type="button" class="btn btn-secondary btn-sm btn-block" id="loadRealDemoFromCard">↓ 把这段闷糊原声送进下面洗音台，亲自洗一遍</button>
-      </div>
-    </article>
-
-    <!-- Demo 4: 0.5x Anti-chop -->
-    <article class="demo-card" data-card="demo4">
-      <div class="demo-top">
-        <span class="demo-badge green">效果 4 · 防吞字 0.5 倍慢放</span>
-        <span class="demo-dur">重点听第一个字“不”</span>
-      </div>
-      <h3 class="demo-title">为什么剪映“一键删气口”会让开头变怪？</h3>
-      <p class="demo-desc">普通自动删静音会把第一个字“不”的轻爆破音咔嚓切掉；洗音台自动在首尾多留一点呼吸缓冲，字字清脆完整。</p>
-      <div class="demo-quote">0.5 倍慢放对比：“（不）敢接” 已被切半截 vs “不敢接” 完整清晰</div>
-      <div class="demo-btns">
-        <button type="button" class="track-btn is-before" data-src="demos/demo4_chopped_05x.mp3" data-sync="false">
-          <span class="t-icon">▶</span><span>一键删气口：吞字头</span>
-        </button>
-        <button type="button" class="track-btn is-after" data-src="demos/demo4_guarded_05x.mp3" data-sync="false">
-          <span class="t-icon">▶</span><span>保留缓冲垫：完整清晰</span>
-        </button>
-      </div>
-      <div class="demo-prog">
-        <div class="prog-bar"><div class="prog-fill"></div></div>
-        <span class="prog-txt">点击试听</span>
-      </div>
-    </article>
-  </section>
-
-  <!-- 2. DUAL-MODE PLAIN-LANGUAGE WORKBENCH -->
-  <div class="sec-head" id="workbenchAnchor">
-    <h2 class="sec-title">第二步：打开工作台亲手试试</h2>
-    <span class="sec-sub">左边「3 秒洗音」现在就能直接用；右边「音色嫁接」可配好参数或在有显卡电脑上直连生成</span>
-  </div>
-
-  <div class="wb-tabs" role="tablist" aria-label="工作台功能切换">
-    <button type="button" class="wb-tab active" id="tabBtnPolish" data-tab="polish" role="tab" aria-selected="true">
-      <span class="wb-tab-title"><span>① 3 秒免费去 AI 味洗音台</span><span class="wb-tab-pill">零显卡 · 网页直用</span></span>
-      <span class="wb-tab-sub">拖入剪映 / 豆包 / 任意配音，1 秒洗掉卧室闷糊和塑料客服味</span>
+  <!-- Primary 3-Tab Navigation -->
+  <nav class="nav-tabs" role="tablist" aria-label="核心工具切换">
+    <button type="button" class="nav-tab active" id="navBatch" data-pane="paneBatch" role="tab" aria-selected="true">
+      <span class="nav-top"><span>① 批量精修 · 砍停顿导 SRT</span><span class="nav-pill">每期省 30 分钟</span></span>
+      <span class="nav-sub">把 1~50 条 AI 配音砍掉呆滞空拍（绝不吞字），拼成一条成片 WAV + 精准字幕</span>
     </button>
-    <button type="button" class="wb-tab" id="tabBtnGraft" data-tab="graft" role="tab" aria-selected="false">
-      <span class="wb-tab-title"><span>② 音色 + 语气嫁接工作台</span><span class="wb-tab-pill gpu">保留本人音色 · 换说话气场</span></span>
-      <span class="wb-tab-sub">还是你的声音，直接套用好听的解说停顿和重音，告别平淡念经</span>
+    <button type="button" class="nav-tab" id="navCheck" data-pane="paneCheck" role="tab" aria-selected="false">
+      <span class="nav-top"><span>② 参考音 10 秒体检仪</span><span class="nav-pill orange">克隆前必测</span></span>
+      <span class="nav-sub">一秒抓出微信压缩砍高频、空调底噪、喷麦闷糊，一键导出黄金参考干声</span>
     </button>
-  </div>
+    <button type="button" class="nav-tab" id="navDemos" data-pane="paneDemos" role="tab" aria-selected="false">
+      <span class="nav-top"><span>③ 真人对比墙 &amp; 剪映抄作业</span><span class="nav-pill">4 组真声实测</span></span>
+      <span class="nav-sub">听 4 刀去 AI 味、本人音色语气嫁接 4 风格实测，附剪映 10 段滑块速查</span>
+    </button>
+  </nav>
 
-  <!-- TAB 1: POLISHER -->
-  <section class="card wb-pane active" id="panePolish">
-    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="点击或拖入音频文件">
-      <input type="file" id="fileInput" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac" multiple hidden />
-      <p class="drop-main">把你的配音文件拖到这里，或者点下面按钮选择</p>
-      <p class="drop-hint">纯本地离线处理，零上传、零排队，处理完直接下载高清 WAV 导入剪映</p>
-      <div class="drop-actions">
-        <button type="button" class="btn btn-accent" id="pickBtn">选择我的音频文件</button>
-        <button type="button" class="btn btn-secondary" id="realDemoBtn">手头没文件？加载真实闷糊配音亲自试试</button>
-      </div>
-    </div>
-
-    <div class="status-bar" id="statusBar"></div>
-
-    <div class="preset-row" id="presetRow">
-      <button type="button" class="preset-btn active" data-preset="studio_condenser">
-        <span class="preset-name">标准棚录感 · 推荐</span>
-        <span class="preset-desc">去卧室闷糊 + 补通透感 + 自动防吞字</span>
-      </button>
-      <button type="button" class="preset-btn" data-preset="deep_debox">
-        <span class="preset-name">重度闷糊 / 刺耳急救</span>
-        <span class="preset-desc">塑料味很重、齿音扎耳朵时选这个</span>
-      </button>
-      <button type="button" class="preset-btn" data-preset="clean_guard">
-        <span class="preset-name">只去喷麦和防吞字</span>
-        <span class="preset-desc">不改原本音色，只让开头结尾更干净</span>
-      </button>
-    </div>
-
-    <div class="audition-panel" id="auditionPanel">
-      <div class="audition-top">
-        <div class="audition-name" id="activeFileName">当前音频</div>
-        <div class="audition-summary" id="activeSummary">处理完成</div>
-      </div>
-
-      <div class="ab-switch" role="tablist" aria-label="前后对比切换">
-        <button type="button" class="ab-btn" id="btnModeRaw">洗前原声（Before）</button>
-        <button type="button" class="ab-btn active-studio" id="btnModeStudio">棚录洗音后（After）</button>
-      </div>
-
-      <div class="wave-wrap" id="waveWrap" title="点击波形可跳转播放进度">
-        <canvas id="waveCanvas" width="900" height="100"></canvas>
-        <div class="wave-meta">
-          <span id="timeNow">00:00.0</span>
-          <span id="waveBadge">正在试听：棚录洗音后（播放中直接点上面按钮可无缝对比）</span>
-          <span id="timeTotal">00:00.0</span>
+  <!-- ==================== TAB 1: BATCH POLISH + DEAD PAUSE CUTTER + SRT ==================== -->
+  <section class="pane active" id="paneBatch">
+    <div class="card">
+      <div class="dropzone" id="bDropzone" tabindex="0" role="button">
+        <input type="file" id="bFileInput" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac" multiple hidden />
+        <p class="drop-main">拖入 1 条长配音，或一次性拖入多条分句 AI 配音（按文件名自动排顺序）</p>
+        <p class="drop-hint">支持剪映 / 豆包 / IndexTTS / VoxCPM / Qwen3 / Fish Speech 导出的 WAV、MP3、M4A</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-accent" id="bPickBtn">选择 1 个或多个音频</button>
+          <button type="button" class="btn btn-secondary" id="bDemoBtn">手头没音频？一键载入 2 段真实配音演示（洗音 + 拼整轨 + 导 SRT）</button>
         </div>
       </div>
 
-      <div class="transport">
-        <button type="button" class="btn btn-studio" id="playBtn">▶ 播放对比</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="stopBtn">■ 停止</button>
-        <button type="button" class="btn btn-accent" id="downloadBtn" style="margin-left:auto;">⬇ 下载高清棚录 WAV</button>
+      <div class="opts-strip">
+        <label><input type="checkbox" id="optCutPauses" checked /> 砍掉句中呆滞长停顿（>0.32秒压到自然气口，绝不吞字头）</label>
+        <label><input type="checkbox" id="optStudioEq" checked /> 棚录洗音（去卧室闷糊 + 补通透 + 逐句音量拉平）</label>
+        <label>句间自然停顿：
+          <select id="optGap">
+            <option value="0.14">紧凑快节奏（0.14秒）</option>
+            <option value="0.18" selected>自然解说（0.18秒 · 推荐）</option>
+            <option value="0.28">舒缓故事（0.28秒）</option>
+            <option value="0.00">不加间隔（0秒）</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm" id="bReprocessBtn" disabled style="margin-left:auto;">重新处理</button>
       </div>
 
-      <div class="queue-box" id="queueBox">
-        <div class="queue-head">
-          <span>已处理的音频列表（点条目可切换试听）</span>
-          <button type="button" class="btn btn-studio btn-sm" id="downloadAllBtn">批量下载全部</button>
-        </div>
-        <div class="queue-list" id="queueList"></div>
-      </div>
-    </div>
+      <div class="status-bar" id="bStatus"></div>
 
-    <!-- Collapsible Advanced Controls (Hidden by default for regular users) -->
-    <details class="advanced" id="advDetails">
-      <summary>懂调音？点这里展开高级微调滑块与频响曲线（普通用户无需改动）</summary>
-      <div class="adv-body">
-        <div class="eq-box">
-          <svg id="eqSvg" viewBox="0 0 540 126" preserveAspectRatio="none" aria-label="EQ 频响曲线"></svg>
+      <div id="bOutputArea" style="display:none;">
+        <div class="result-banner">
+          <div class="result-banner-main" id="bBannerText">处理完成</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-accent btn-sm" id="bDownloadWavBtn">⬇ 下载整轨成片 WAV（拖进剪映）</button>
+            <button type="button" class="btn btn-studio btn-sm" id="bDownloadSrtBtn">⬇ 下载精准时间轴 .srt 字幕</button>
+          </div>
         </div>
+
+        <div class="ab-switch">
+          <button type="button" class="ab-btn" id="bModeRaw">洗前原声拼接（Before）</button>
+          <button type="button" class="ab-btn active-studio" id="bModeAfter">精修去停顿成片（After）</button>
+        </div>
+
+        <div class="wave-wrap" id="bWaveWrap" title="点击波形跳转播放位置">
+          <canvas id="bWaveCanvas" width="940" height="90"></canvas>
+          <div class="wave-meta">
+            <span id="bTimeNow">00:00.0</span>
+            <span id="bWaveHint">正在试听：精修去停顿成片（播到一半可点上面无缝对比）</span>
+            <span id="bTimeTotal">00:00.0</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button type="button" class="btn btn-studio" id="bPlayBtn">▶ 播放对比</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="bStopBtn">■ 停止</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="bClearBtn" style="margin-left:auto;">清空队列</button>
+        </div>
+
+        <!-- Per-clip order & inline SRT caption editor -->
+        <div class="clips-box">
+          <div class="clips-head">
+            <strong>分句列表与字幕文案（改完直接点上方「下载 .srt」即生效）</strong>
+            <button type="button" class="btn btn-secondary btn-sm" id="bTogglePasteBtn">批量粘贴台词自动填入每句字幕</button>
+          </div>
+          <div class="paste-srt-box" id="bPasteBox">
+            <div style="font-size:12px;color:var(--ink-soft);margin-bottom:5px;">每行一句台词，按顺序自动对应下面每一条音频：</div>
+            <textarea id="bPasteText" placeholder="第一句台词&#10;第二句台词&#10;第三句台词"></textarea>
+            <div style="margin-top:6px;display:flex;gap:8px;">
+              <button type="button" class="btn btn-studio btn-sm" id="bApplyPasteBtn">填入下方分句</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="bClosePasteBtn">收起</button>
+            </div>
+          </div>
+          <div id="bClipsList"></div>
+        </div>
+      </div>
+
+      <details class="advanced">
+        <summary>懂调音？点这里展开高级参数微调（默认已按 Ep03 实测调优，普通用户无需改动）</summary>
         <div class="slider-grid">
-          <div class="ctrl">
-            <label for="sChest"><span>130Hz 胸腔暖度</span><span class="val" id="vChest">+1.2 dB</span></label>
-            <input id="sChest" type="range" min="-2" max="4" step="0.1" value="1.2" />
-          </div>
-          <div class="ctrl">
-            <label for="sDebox"><span>300Hz 去闷糊</span><span class="val" id="vDebox">-3.0 dB</span></label>
-            <input id="sDebox" type="range" min="-6" max="0" step="0.1" value="-3.0" />
-          </div>
-          <div class="ctrl">
-            <label for="sDeharsh"><span>3.3kHz 抑齿音</span><span class="val" id="vDeharsh">-0.8 dB</span></label>
-            <input id="sDeharsh" type="range" min="-4" max="0" step="0.1" value="-0.8" />
-          </div>
-          <div class="ctrl">
-            <label for="sAir"><span>9.5kHz 空气感</span><span class="val" id="vAir">+1.5 dB</span></label>
-            <input id="sAir" type="range" min="0" max="4" step="0.1" value="1.5" />
-          </div>
-          <div class="ctrl">
-            <label for="sHead"><span>句头保护垫</span><span class="val" id="vHead">55 ms</span></label>
-            <input id="sHead" type="range" min="20" max="120" step="5" value="55" />
-          </div>
-          <div class="ctrl">
-            <label for="sTail"><span>句尾衰减垫</span><span class="val" id="vTail">95 ms</span></label>
-            <input id="sTail" type="range" min="40" max="180" step="5" value="95" />
-          </div>
+          <div class="ctrl"><label><span>300Hz 去闷糊</span><span class="val" id="vDebox">-3.0 dB</span></label><input id="sDebox" type="range" min="-6" max="0" step="0.1" value="-3.0" /></div>
+          <div class="ctrl"><label><span>3.3kHz 抑齿音</span><span class="val" id="vDeharsh">-0.8 dB</span></label><input id="sDeharsh" type="range" min="-4" max="0" step="0.1" value="-0.8" /></div>
+          <div class="ctrl"><label><span>9.5kHz 空气感</span><span class="val" id="vAir">+1.5 dB</span></label><input id="sAir" type="range" min="0" max="4" step="0.1" value="1.5" /></div>
+          <div class="ctrl"><label><span>句头防吞字垫</span><span class="val" id="vHead">55 ms</span></label><input id="sHead" type="range" min="25" max="120" step="5" value="55" /></div>
+          <div class="ctrl"><label><span>句尾呼吸缓冲</span><span class="val" id="vTail">95 ms</span></label><input id="sTail" type="range" min="40" max="180" step="5" value="95" /></div>
+          <div class="ctrl"><label><span>呆滞停顿门槛</span><span class="val" id="vMaxPause">320 ms</span></label><input id="sMaxPause" type="range" min="220" max="700" step="20" value="320" /></div>
         </div>
-        <div class="adv-foot">
-          <label><input type="checkbox" id="chkTrim" checked /> 自动修剪首尾空白（保留防吞字缓冲）</label>
-          <label><input type="checkbox" id="chkLufs" checked /> 自动统一音量且防破音</label>
-          <button type="button" class="btn btn-secondary btn-sm" id="reprocessBtn" disabled style="margin-left:auto;">按新参数重洗当前音频</button>
-        </div>
-      </div>
-    </details>
+      </details>
+    </div>
   </section>
 
-  <!-- TAB 2: VOICE GRAFTING STUDIO -->
-  <section class="card wb-pane" id="paneGraft">
-    <div style="margin-bottom: 13px; font-size: 13.5px; color: var(--ink-soft);">
-      <strong style="color:var(--ink);">一句话看懂「音色嫁接」：</strong>保留 <strong>100% 你自己的声音</strong>，只借用一段好听解说的停顿、重音和语速，合成出来既像你本人、又自带专业配音气场。
+  <!-- ==================== TAB 2: 10-SECOND REFERENCE AUDIO QA & GOLDEN GENERATOR ==================== -->
+  <section class="pane" id="paneCheck">
+    <div class="card">
+      <div class="dropzone" id="qDropzone" tabindex="0" role="button">
+        <input type="file" id="qFileInput" accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.flac" hidden />
+        <p class="drop-main">克隆声音前先测 10 秒：现场开麦录一段，或拖入你准备喂给 AI 的参考音</p>
+        <p class="drop-hint">一秒测出有没有被微信二次压缩砍高频、房间空调底噪超不超标、有没有喷麦闷糊，并一键洗出 48kHz 黄金参考干声</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-accent" id="qRecBtn">🎙 现场录 10 秒体检</button>
+          <button type="button" class="btn btn-secondary" id="qPickBtn">选择本地录音文件</button>
+          <button type="button" class="btn btn-secondary" id="qTestDirtyBtn">实测案例：微信转发脏录音（看怎么抓坑）</button>
+          <button type="button" class="btn btn-secondary" id="qTestCleanBtn">实测案例：48kHz 黄金干声</button>
+        </div>
+      </div>
+
+      <!-- Live Microphone Recorder Strip -->
+      <div class="rec-bar" id="qRecBar">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:var(--danger);" id="qRecTimer">● 正在录音 0.0 / 10.0 秒（用跟朋友聊天的自然语气读下面这句话）</strong>
+          <button type="button" class="btn btn-danger btn-sm" id="qRecStopBtn">■ 结束并立即体检</button>
+        </div>
+        <div style="font-size:13px;margin-top:6px;background:#fff;padding:7px 10px;border-radius:7px;border:1px solid var(--line);">
+          朗读参考：“哎你听我说，今天我用自己十秒钟的干净录音，测试一下开源声音克隆到底像不像真人，顺便看看房间底噪安不安静。”
+        </div>
+        <div class="vu-track"><div class="vu-fill" id="qVuFill"></div></div>
+      </div>
+
+      <div class="status-bar" id="qStatus"></div>
+
+      <div class="qa-report" id="qReport">
+        <div class="qa-hero">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="score-ring pass" id="qScoreRing">
+              <span class="score-num" id="qScoreNum">96</span>
+              <span class="score-lbl">声学体检分</span>
+            </div>
+            <div>
+              <div style="font-size:16px;font-weight:900;" id="qVerdictTitle">合格</div>
+              <div style="font-size:13px;color:var(--ink-soft);margin-top:3px;" id="qVerdictSub">详情</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="qPlayRawBtn">▶ 听原录音</button>
+            <button type="button" class="btn btn-studio btn-sm" id="qPlayCleanBtn">▶ 听洗净黄金版</button>
+            <button type="button" class="btn btn-accent btn-sm" id="qExportBtn">⬇ 导出 48kHz 黄金参考干声 WAV</button>
+          </div>
+        </div>
+
+        <div class="qa-grid" id="qCardsGrid"></div>
+
+        <div class="spec-box">
+          <canvas id="qSpecCanvas" width="940" height="96"></canvas>
+          <div class="spec-cap">
+            <span>低频喷麦区 20–80Hz</span>
+            <span>卧室闷糊区 200–380Hz</span>
+            <span>人声主频区 300–3kHz</span>
+            <span>高频空气感 7.5–16kHz（微信压缩常在此处暴跌）</span>
+          </div>
+        </div>
+      </div>
     </div>
-
-    <div class="graft-grid">
-      <!-- Step 1: My voice -->
-      <div class="graft-step">
-        <div class="graft-step-label">
-          <span>1. 放进你自己的声音（10 秒清晰干声）</span>
-          <span style="font-size:11.5px;color:var(--studio);font-weight:700;">100% 保留本人音色</span>
-        </div>
-        <div class="graft-step-tip">用手机录音机在安静房间录 8–10 秒自然聊天即可，别用微信转发语音。</div>
-        <input type="file" id="gMyVoiceInput" accept="audio/*,.wav,.mp3,.m4a" hidden />
-        <div class="file-pill" id="gMyVoicePick" tabindex="0" role="button">
-          <span id="gMyVoiceName">点击选择我的干声文件（未选择将用示例名）</span>
-          <strong style="color:var(--accent);white-space:nowrap;">选文件</strong>
-        </div>
-      </div>
-
-      <!-- Step 2: Prosody / style reference -->
-      <div class="graft-step">
-        <div class="graft-step-label">
-          <span>2. 选你想套用的说话气场</span>
-          <button type="button" class="btn btn-secondary btn-sm" id="gPreviewStyleBtn" style="padding:3px 9px;font-size:12px;">▶ 试听当前气场效果</button>
-        </div>
-        <div class="style-picks" id="gStylePicks">
-          <button type="button" class="style-chip active" data-style="energetic" data-demo="demos/demo2_graft_after.mp3">
-            <strong>高能紧凑解说</strong>
-            <span>节奏明快，适合干货测评</span>
-          </button>
-          <button type="button" class="style-chip" data-style="relaxed" data-demo="demos/demo2_graft_style_relaxed.mp3">
-            <strong>松弛聊天播客</strong>
-            <span>自然松弛，像跟朋友聊天</span>
-          </button>
-          <button type="button" class="style-chip" data-style="studio" data-demo="demos/demo2_graft_style_studio.mp3">
-            <strong>磁性录音棚旁白</strong>
-            <span>饱满沉稳，适合故事讲述</span>
-          </button>
-        </div>
-        <input type="file" id="gRefInput" accept="audio/*,video/*,.wav,.mp3,.mp4" hidden />
-        <div class="file-pill" id="gRefPick" tabindex="0" role="button">
-          <span id="gRefName">或自定义上传一段你想模仿语气的音视频（可选）</span>
-          <strong style="color:var(--ink);white-space:nowrap;">自选参考</strong>
-        </div>
-      </div>
-    </div>
-
-    <div class="graft-step" style="margin-top: 13px;">
-      <div class="graft-step-label">
-        <span>3. 输入要配音的台词 &amp; 选语气模仿力度</span>
-        <span style="font-size:12px;color:var(--accent);font-weight:800;" id="gStrengthText">刚刚好（推荐 · 既像本人又有起伏）</span>
-      </div>
-      <textarea class="graft-textarea" id="gScriptInput" placeholder="输入你想让嫁接后的自己说的话...">一段十秒的本人原声，八个开源语音模型同台竞技！猜猜哪个是我本人，哪个是AI？</textarea>
-      <div style="margin-top: 10px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <span style="font-size:12.5px;font-weight:700;color:var(--ink-soft);">语气贴近度：</span>
-        <input id="gStrength" type="range" min="0.40" max="0.70" step="0.05" value="0.55" style="flex:1;min-width:160px;accent-color:var(--studio);" />
-        <span style="font-size:12px;color:var(--ink-soft);">左：更平缓自然 · 右：更有情绪起伏</span>
-      </div>
-    </div>
-
-    <div class="graft-actions">
-      <button type="button" class="btn btn-studio" id="gRunBtn">▶ 一键合成嫁接声音</button>
-      <button type="button" class="btn btn-secondary" id="gCopyCmdBtn">📋 复制本机一键运行命令</button>
-      <span id="gBackendBadge" style="font-size:12.5px;color:var(--ink-soft);margin-left:auto;">纯网页模式（有显卡电脑可展开下方直连）</span>
-    </div>
-
-    <div class="graft-result" id="gResultBox"></div>
-
-    <details class="advanced" style="margin-top: 14px;">
-      <summary>我电脑有 NVIDIA 显卡，点这里连接本机配音引擎直接出声</summary>
-      <div class="adv-body" style="display:flex;flex-wrap:wrap;gap:9px;align-items:center;">
-        <input id="gServerUrl" type="text" value="http://127.0.0.1:8000" placeholder="例如 http://127.0.0.1:8000"
-          style="flex:1;min-width:210px;padding:8px 10px;border:1.5px solid var(--line-strong);border-radius:7px;font-family:var(--mono);font-size:12.5px;" />
-        <input id="gServerKey" type="password" value="" placeholder="访问密钥（没设可留空）"
-          style="width:190px;padding:8px 10px;border:1.5px solid var(--line-strong);border-radius:7px;font-size:12.5px;" />
-        <button type="button" class="btn btn-secondary btn-sm" id="gPingBtn">测试连接</button>
-        <span id="gPingMsg" style="font-size:12px;color:var(--ink-soft);width:100%;">提示：按 GitHub 仓库说明在本机启动模型后端后，点击「测试连接」即可在上面直接合成并一键送去洗音。</span>
-      </div>
-    </details>
   </section>
 
-  <!-- 3. JIANYING CHEAT SHEET -->
-  <section class="cheatsheet">
-    <h3>🎛️ 想直接在剪映里手动调？4 步照抄（音频 → 均衡器）</h3>
-    <div style="font-size: 13px; color: var(--ink-soft);">
-      其余 6 根滑块保持 0 不动；手动切气口时 30fps 工程句头留 2 帧、句尾留 3 帧<span style="white-space:nowrap;">（60fps 翻倍）</span>：
+  <!-- ==================== TAB 3: REAL VOICE A/B DEMOS & JIANYING CHEAT SHEET ==================== -->
+  <section class="pane" id="paneDemos">
+    <div style="margin-bottom:12px;font-size:13.5px;color:var(--ink-soft);">
+      以下全部为 <strong>100% UP 主本人声音实测</strong>，已统一音量公平对比；播到一半直接点另一个按钮可无缝切换听差距：
     </div>
-    <div class="cheat-grid">
-      <div class="cheat-pill">
-        <div class="cheat-freq">31Hz / 62Hz（最左两根）</div>
-        <div class="cheat-val">-4 格</div>
-        <div class="cheat-why">切掉低频喷麦与嗡嗡底噪</div>
+
+    <div class="demo-grid" id="demoGrid">
+      <article class="demo-card" data-card="demo1">
+        <div class="demo-top"><span class="demo-badge">效果 1 · 4 招去塑料味</span><span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);">5.5 秒实测</span></div>
+        <h3 class="demo-title">同一句话：塑料客服音 → 电影棚录大片</h3>
+        <p class="demo-desc">不换付费模型、不充会员，洗前干瘪闷糊像客服，洗后贴耳温暖像广播剧。</p>
+        <div class="demo-quote">“2026年11月，那通凌晨三点的电话，我真的不敢接。”</div>
+        <div class="demo-btns">
+          <button type="button" class="track-btn is-before" data-src="demos/demo1_hero_before.mp3" data-sync="true"><span class="t-icon">▶</span><span>洗前：塑料闷糊</span></button>
+          <button type="button" class="track-btn is-after" data-src="demos/demo1_hero_after.mp3" data-sync="true"><span class="t-icon">▶</span><span>洗后：棚录大片</span></button>
+        </div>
+        <div class="demo-prog"><div class="prog-bar"><div class="prog-fill"></div></div><span class="prog-txt">点击试听</span></div>
+      </article>
+
+      <article class="demo-card" data-card="demo2">
+        <div class="demo-top"><span class="demo-badge green">效果 2 · 音色语气嫁接（GPU 版）</span><span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);">100% 本人音色</span></div>
+        <h3 class="demo-title">还是你自己的声音，彻底告别“平淡念经”</h3>
+        <p class="demo-desc">把好听的解说节奏与重音嫁接到自己音色上，听听同一人换出 3 种播音气场。</p>
+        <div class="demo-quote">“一段十秒的本人原声，八个开源语音模型同台竞技，猜猜哪个是我本人？”</div>
+        <div class="demo-btns">
+          <button type="button" class="track-btn is-before" data-src="demos/demo2_graft_before.mp3" data-sync="false"><span class="t-icon">▶</span><span>改前：平淡念稿</span></button>
+          <button type="button" class="track-btn is-after" data-src="demos/demo2_graft_after.mp3" data-sync="false"><span class="t-icon">▶</span><span>改后：高能紧凑</span></button>
+          <button type="button" class="track-btn is-after" data-src="demos/demo2_graft_style_relaxed.mp3" data-sync="false"><span class="t-icon">▶</span><span>同音色：松弛播客</span></button>
+          <button type="button" class="track-btn is-after" data-src="demos/demo2_graft_style_studio.mp3" data-sync="false"><span class="t-icon">▶</span><span>同音色：磁性棚录</span></button>
+        </div>
+        <div class="demo-prog"><div class="prog-bar"><div class="prog-fill"></div></div><span class="prog-txt">点击试听</span></div>
+      </article>
+
+      <article class="demo-card" data-card="demo3">
+        <div class="demo-top"><span class="demo-badge">效果 3 · 撕掉卧室棉被闷糊</span><span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);">8.1 秒实测</span></div>
+        <h3 class="demo-title">没换麦克风，从出租屋走进专业录音棚</h3>
+        <p class="demo-desc">切掉 250–350Hz 卧室浑浊驻波并补出高频通透感，普通麦也能出干净质感。</p>
+        <div class="demo-quote">“现在这段声音没换任何麦克风，直接从出租屋走进专业录音棚。”</div>
+        <div class="demo-btns">
+          <button type="button" class="track-btn is-before" data-src="demos/demo3_bedroom_before.mp3" data-sync="true"><span class="t-icon">▶</span><span>洗前：卧室闷糊</span></button>
+          <button type="button" class="track-btn is-after" data-src="demos/demo3_bedroom_after.mp3" data-sync="true"><span class="t-icon">▶</span><span>洗后：清亮棚录</span></button>
+        </div>
+        <div class="demo-prog"><div class="prog-bar"><div class="prog-fill"></div></div><span class="prog-txt">点击试听</span></div>
+      </article>
+
+      <article class="demo-card" data-card="demo4">
+        <div class="demo-top"><span class="demo-badge green">效果 4 · 0.5 倍慢放防吞字</span><span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);">重点听第 1 字“不”</span></div>
+        <h3 class="demo-title">为什么剪映“一键删气口”会把字头吃掉？</h3>
+        <p class="demo-desc">硬门限删静音直接切碎第一个字“不”的轻爆破音；VoiceGraft 保留 55ms 声母垫，字字清脆。</p>
+        <div class="demo-quote">0.5 倍慢放：“（不）敢接” 已被切半截 vs “不敢接” 完整清晰</div>
+        <div class="demo-btns">
+          <button type="button" class="track-btn is-before" data-src="demos/demo4_chopped_05x.mp3" data-sync="false"><span class="t-icon">▶</span><span>一键删气口：吞字</span></button>
+          <button type="button" class="track-btn is-after" data-src="demos/demo4_guarded_05x.mp3" data-sync="false"><span class="t-icon">▶</span><span>留缓冲垫：完整</span></button>
+        </div>
+        <div class="demo-prog"><div class="prog-bar"><div class="prog-fill"></div></div><span class="prog-txt">点击试听</span></div>
+      </article>
+    </div>
+
+    <section class="cheatsheet">
+      <h3>🎛️ 想直接在剪映手动调？4 步照抄（音频 → 均衡器）</h3>
+      <div style="font-size:13px;color:var(--ink-soft);">其余 6 根归 0 不动；手动切气口按 30fps 句头留 2 帧、句尾留 3 帧<span style="white-space:nowrap;">（60fps 翻倍）</span>：</div>
+      <div class="cheat-grid">
+        <div class="cheat-pill"><div class="cheat-freq">31Hz / 62Hz（最左两根）</div><div class="cheat-val">-4 格</div><div class="cheat-why">切掉喷麦与低频嗡嗡声</div></div>
+        <div class="cheat-pill"><div class="cheat-freq">250Hz（卧室闷糊区）</div><div class="cheat-val">-3 格</div><div class="cheat-why">撕掉棉被塑料盒感</div></div>
+        <div class="cheat-pill warn"><div class="cheat-freq">4kHz（刺耳红灯区）</div><div class="cheat-val">千万别往上拉！</div><div class="cheat-why">上推立刻变金属刺耳电音</div></div>
+        <div class="cheat-pill"><div class="cheat-freq">8kHz（空气感区）</div><div class="cheat-val">+1.5 格</div><div class="cheat-why">补出大振膜电容麦通透感</div></div>
       </div>
-      <div class="cheat-pill">
-        <div class="cheat-freq">250Hz（卧室闷糊重灾区）</div>
-        <div class="cheat-val">-3 格</div>
-        <div class="cheat-why">撕掉捂棉被的塑料盒感</div>
+    </section>
+
+    <div class="skill-strip">
+      <div>
+        <strong>想在本地显卡跑完整的「音色 + 语气嫁接（效果 2）」？</strong><br />
+        <span style="color:var(--ink-soft);">把开源仓库发给 Claude Code / Codex / Antigravity，说一句“安装 VoiceGraft skill”即可全自动配置。</span>
       </div>
-      <div class="cheat-pill warn">
-        <div class="cheat-freq">4kHz（刺耳电音红灯区）</div>
-        <div class="cheat-val">千万别往上拉！</div>
-        <div class="cheat-why">一往上推立刻变金属刺耳声</div>
-      </div>
-      <div class="cheat-pill">
-        <div class="cheat-freq">8kHz（清亮空气感区）</div>
-        <div class="cheat-val">+1.5 格</div>
-        <div class="cheat-why">拉出大振膜录音棚通透感</div>
-      </div>
+      <span class="skill-code">https://github.com/yanspros/VoiceGraft</span>
     </div>
   </section>
 
   <footer>
-    <div>Apache-2.0 免费开源 · 作者：<strong>AI声音实验室（AI语音实验室）</strong> · 演示音频均为 UP 主本人实测</div>
+    <div>Apache-2.0 免费开源 · 作者：<strong>AI声音实验室（AI语音实验室）</strong> · 纯本地计算零隐私泄露</div>
     <div>
-      <a href="https://github.com/yanspros/VoiceGraft" target="_blank" rel="noopener">GitHub 开源代码（含音色嫁接完整流程）</a>
+      <a href="https://github.com/yanspros/VoiceGraft" target="_blank" rel="noopener">GitHub 源码与 SKILL.md</a>
       &nbsp;·&nbsp;
       <a href="https://github.com/yanspros/VoiceGraft/releases/latest" target="_blank" rel="noopener">下载离线单文件版与剪映抄作业图</a>
     </div>
@@ -1157,413 +574,166 @@
 </div>
 
 <script>
-// Optional base64 real voice fallback injected only into standalone offline release build
 window.__VOICEGRAFT_EMBEDDED_DEMO_B64 = "";
 
 (() => {
   'use strict';
 
-  const PRESETS = {
-    studio_condenser: {
-      hp: 85, chest: 1.2, debox: -3.0, deharsh: -0.8, air: 1.5,
-      compThreshold: -20, compRatio: 2.0, makeupDb: 1.5,
-      headMs: 55, tailMs: 95, trim: true, lufs: true, targetLufs: -15.0
-    },
-    deep_debox: {
-      hp: 90, chest: 1.5, debox: -4.2, deharsh: -1.6, air: 2.0,
-      compThreshold: -18, compRatio: 2.4, makeupDb: 1.8,
-      headMs: 55, tailMs: 95, trim: true, lufs: true, targetLufs: -14.5
-    },
-    clean_guard: {
-      hp: 85, chest: 0.0, debox: 0.0, deharsh: 0.0, air: 0.0,
-      compThreshold: -24, compRatio: 1.2, makeupDb: 0.0,
-      headMs: 55, tailMs: 95, trim: true, lufs: true, targetLufs: -15.0
-    }
-  };
-
-  /* ===================== 1. Real Demo Wall Player ===================== */
-  const demoPlayer = new Audio();
-  demoPlayer.preload = 'auto';
-  let activeDemoBtn = null;
-  let activeDemoCard = null;
-
-  function resetDemoUI() {
-    document.querySelectorAll('.track-btn').forEach((b) => {
-      b.classList.remove('playing');
-      const ic = b.querySelector('.t-icon');
-      if (ic) ic.textContent = '▶';
-    });
-    document.querySelectorAll('.demo-card').forEach((c) => {
-      const fill = c.querySelector('.prog-fill');
-      const txt = c.querySelector('.prog-txt');
-      if (fill) fill.style.width = '0%';
-      if (txt) txt.textContent = '点击试听';
-    });
-    activeDemoBtn = null;
-    activeDemoCard = null;
-  }
-
-  function stopDemoPlayback() {
-    demoPlayer.pause();
-    demoPlayer.currentTime = 0;
-    resetDemoUI();
-  }
-
-  demoPlayer.addEventListener('timeupdate', () => {
-    if (!activeDemoCard) return;
-    const dur = demoPlayer.duration || 0;
-    const cur = demoPlayer.currentTime || 0;
-    const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
-    const fill = activeDemoCard.querySelector('.prog-fill');
-    const txt = activeDemoCard.querySelector('.prog-txt');
-    if (fill) {
-      fill.style.width = `${pct.toFixed(1)}%`;
-      fill.classList.toggle('before-color', activeDemoBtn && activeDemoBtn.classList.contains('is-before'));
-    }
-    if (txt && dur > 0) txt.textContent = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
-  });
-
-  demoPlayer.addEventListener('ended', () => {
-    resetDemoUI();
-  });
-
-  document.getElementById('demoGrid').addEventListener('click', (e) => {
-    const btn = e.target.closest('.track-btn');
-    if (!btn) return;
-    const card = btn.closest('.demo-card');
-    const src = btn.dataset.src;
-    const shouldSync = btn.dataset.sync === 'true';
-
-    // Stop workbench player if playing
-    stopPlayback(false);
-
-    // Toggle pause if clicking the currently playing button
-    if (activeDemoBtn === btn && !demoPlayer.paused) {
-      stopDemoPlayback();
-      return;
-    }
-
-    const sameCard = activeDemoCard === card && !demoPlayer.paused;
-    const keepTime = (sameCard && shouldSync) ? demoPlayer.currentTime : 0;
-
-    resetDemoUI();
-    activeDemoBtn = btn;
-    activeDemoCard = card;
-    btn.classList.add('playing');
-    const ic = btn.querySelector('.t-icon');
-    if (ic) ic.textContent = '❚❚';
-    const txt = card.querySelector('.prog-txt');
-    if (txt) txt.textContent = '加载中...';
-
-    demoPlayer.src = src;
-    demoPlayer.onloadedmetadata = () => {
-      if (keepTime > 0 && keepTime < (demoPlayer.duration - 0.15)) {
-        demoPlayer.currentTime = keepTime;
-      }
-      demoPlayer.play().catch((err) => {
-        console.error(err);
-        if (txt) txt.textContent = '无法播放';
-      });
-    };
-    demoPlayer.onerror = () => {
-      if (txt) txt.textContent = '离线模式请用下方洗音台';
-      btn.classList.remove('playing');
-      if (ic) ic.textContent = '▶';
-    };
-  });
-
-  /* ===================== 2. Local Offline Polisher ===================== */
-  const state = {
-    preset: 'studio_condenser',
-    items: [],
-    selectedId: null,
-    mode: 'studio',
-    audioCtx: null,
-    playing: false,
-    sourceNode: null,
-    playStartCtxTime: 0,
-    playOffset: 0,
-    rafId: null
-  };
-
   const $ = (id) => document.getElementById(id);
-  const el = {
-    dropzone: $('dropzone'),
-    fileInput: $('fileInput'),
-    pickBtn: $('pickBtn'),
-    realDemoBtn: $('realDemoBtn'),
-    loadRealDemoFromCard: $('loadRealDemoFromCard'),
-    statusBar: $('statusBar'),
-    presetRow: $('presetRow'),
-    eqSvg: $('eqSvg'),
-    sChest: $('sChest'), vChest: $('vChest'),
-    sDebox: $('sDebox'), vDebox: $('vDebox'),
-    sDeharsh: $('sDeharsh'), vDeharsh: $('vDeharsh'),
-    sAir: $('sAir'), vAir: $('vAir'),
-    sHead: $('sHead'), vHead: $('vHead'),
-    sTail: $('sTail'), vTail: $('vTail'),
-    chkTrim: $('chkTrim'),
-    chkLufs: $('chkLufs'),
-    reprocessBtn: $('reprocessBtn'),
-    auditionPanel: $('auditionPanel'),
-    activeFileName: $('activeFileName'),
-    activeSummary: $('activeSummary'),
-    btnModeRaw: $('btnModeRaw'),
-    btnModeStudio: $('btnModeStudio'),
-    waveWrap: $('waveWrap'),
-    waveCanvas: $('waveCanvas'),
-    waveBadge: $('waveBadge'),
-    timeNow: $('timeNow'),
-    timeTotal: $('timeTotal'),
-    playBtn: $('playBtn'),
-    stopBtn: $('stopBtn'),
-    downloadBtn: $('downloadBtn'),
-    queueBox: $('queueBox'),
-    queueList: $('queueList'),
-    downloadAllBtn: $('downloadAllBtn')
-  };
-
-  function getAudioContext() {
-    if (!state.audioCtx) {
+  let sharedAudioCtx = null;
+  function getCtx() {
+    if (!sharedAudioCtx) {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      state.audioCtx = new Ctx();
+      sharedAudioCtx = new Ctx();
     }
-    if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
-    return state.audioCtx;
+    if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
+    return sharedAudioCtx;
   }
 
-  function showStatus(msg, kind = 'info') {
-    el.statusBar.textContent = msg;
-    el.statusBar.className = `status-bar show ${kind}`;
-  }
-
-  function readParams() {
-    const base = PRESETS[state.preset] || PRESETS.studio_condenser;
-    return {
-      hp: base.hp,
-      chest: parseFloat(el.sChest.value),
-      debox: parseFloat(el.sDebox.value),
-      deharsh: parseFloat(el.sDeharsh.value),
-      air: parseFloat(el.sAir.value),
-      compThreshold: base.compThreshold,
-      compRatio: base.compRatio,
-      makeupDb: base.makeupDb,
-      headMs: parseFloat(el.sHead.value),
-      tailMs: parseFloat(el.sTail.value),
-      trim: el.chkTrim.checked,
-      lufs: el.chkLufs.checked,
-      targetLufs: base.targetLufs,
-      sampleRate: 48000,
-      rmsThreshold: 0.0028
-    };
-  }
-
-  function syncSliderLabels() {
-    const fmtDb = (v) => `${v >= 0 ? '+' : ''}${Number(v).toFixed(1)} dB`;
-    el.vChest.textContent = fmtDb(el.sChest.value);
-    el.vDebox.textContent = fmtDb(el.sDebox.value);
-    el.vDeharsh.textContent = fmtDb(el.sDeharsh.value);
-    el.vAir.textContent = fmtDb(el.sAir.value);
-    el.vHead.textContent = `${el.sHead.value} ms`;
-    el.vTail.textContent = `${el.sTail.value} ms`;
-    drawEqCurve();
-  }
-
-  function applyPreset(name, autoReprocess = true) {
-    const p = PRESETS[name];
-    if (!p) return;
-    state.preset = name;
-    el.sChest.value = p.chest;
-    el.sDebox.value = p.debox;
-    el.sDeharsh.value = p.deharsh;
-    el.sAir.value = p.air;
-    el.sHead.value = p.headMs;
-    el.sTail.value = p.tailMs;
-    el.chkTrim.checked = p.trim;
-    el.chkLufs.checked = p.lufs;
-    document.querySelectorAll('.preset-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.preset === name);
-    });
-    syncSliderLabels();
-    if (autoReprocess && getSelectedItem()) {
-      reprocessSelected();
-    }
-  }
-
-  function buildEqFilters(ctx, p) {
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'highpass'; hp.frequency.value = p.hp; hp.Q.value = 0.707;
-    const chest = ctx.createBiquadFilter();
-    chest.type = 'peaking'; chest.frequency.value = 130; chest.Q.value = 1.2; chest.gain.value = p.chest;
-    const debox = ctx.createBiquadFilter();
-    debox.type = 'peaking'; debox.frequency.value = 300; debox.Q.value = 1.5; debox.gain.value = p.debox;
-    const deharsh = ctx.createBiquadFilter();
-    deharsh.type = 'peaking'; deharsh.frequency.value = 3300; deharsh.Q.value = 1.4; deharsh.gain.value = Math.min(0, p.deharsh);
-    const air = ctx.createBiquadFilter();
-    air.type = 'highshelf'; air.frequency.value = 9500; air.gain.value = p.air;
-    return [hp, chest, debox, deharsh, air];
-  }
-
-  function drawEqCurve() {
-    const p = readParams();
-    const W = 540, H = 126, minF = 30, maxF = 18000, minDb = -9, maxDb = 6, N = 130;
-    const freqs = new Float32Array(N);
-    for (let i = 0; i < N; i++) freqs[i] = minF * Math.pow(maxF / minF, i / (N - 1));
-    const totalDb = new Float32Array(N);
-    try {
-      const dummy = new OfflineAudioContext(1, 128, 48000);
-      const filters = buildEqFilters(dummy, p);
-      const mag = new Float32Array(N), ph = new Float32Array(N);
-      for (const f of filters) {
-        f.getFrequencyResponse(freqs, mag, ph);
-        for (let i = 0; i < N; i++) totalDb[i] += 20 * Math.log10(Math.max(1e-5, mag[i]));
-      }
-    } catch (_) {}
-
-    const xOf = (f) => 34 + ((Math.log(f / minF) / Math.log(maxF / minF)) * (W - 48));
-    const yOf = (db) => 12 + ((maxDb - Math.max(minDb, Math.min(maxDb, db))) / (maxDb - minDb)) * (H - 30);
-
-    let svg = '';
-    const rx1 = xOf(3000), rx2 = xOf(4500);
-    svg += `<rect x="${rx1.toFixed(1)}" y="12" width="${(rx2 - rx1).toFixed(1)}" height="${H - 30}" fill="rgba(181,43,39,0.16)" />`;
-    svg += `<text x="${((rx1 + rx2) / 2).toFixed(1)}" y="23" fill="#f08f8b" font-size="9" text-anchor="middle" font-family="monospace">禁推齿音区</text>`;
-    for (const db of [3, 0, -3, -6]) {
-      const y = yOf(db).toFixed(1);
-      svg += `<line x1="34" y1="${y}" x2="${W - 14}" y2="${y}" stroke="${db === 0 ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.10)'}" stroke-dasharray="${db === 0 ? '' : '3 3'}" />`;
-      svg += `<text x="29" y="${Number(y) + 3}" fill="#9aa3af" font-size="9" text-anchor="end" font-family="monospace">${db > 0 ? '+' + db : db}</text>`;
-    }
-    [[60,'60Hz'],[130,'130'],[300,'300'],[1000,'1k'],[3300,'3.3k'],[9500,'9.5k']].forEach(([f, lbl]) => {
-      const x = xOf(f).toFixed(1);
-      svg += `<line x1="${x}" y1="12" x2="${x}" y2="${H - 18}" stroke="rgba(255,255,255,0.09)" />`;
-      svg += `<text x="${x}" y="${H - 5}" fill="#a7b0bc" font-size="9" text-anchor="middle" font-family="monospace">${lbl}</text>`;
-    });
-    let pathD = '';
-    for (let i = 0; i < N; i++) pathD += (i === 0 ? 'M ' : ' L ') + `${xOf(freqs[i]).toFixed(1)} ${yOf(totalDb[i]).toFixed(1)}`;
-    const zeroY = yOf(0).toFixed(1);
-    svg += `<path d="${pathD} L ${xOf(maxF).toFixed(1)} ${zeroY} L ${xOf(minF).toFixed(1)} ${zeroY} Z" fill="rgba(27,179,128,0.16)" />`;
-    svg += `<path d="${pathD}" fill="none" stroke="#3be0a6" stroke-width="2.3" stroke-linejoin="round" />`;
-    el.eqSvg.innerHTML = svg;
-  }
-
-  function toMonoFloat32(audioBuffer) {
+  /* ===================== Shared DSP & Math Primitives ===================== */
+  function toMono(audioBuffer) {
     const len = audioBuffer.length, ch = audioBuffer.numberOfChannels;
     if (ch === 1) return new Float32Array(audioBuffer.getChannelData(0));
-    const mono = new Float32Array(len), inv = 1 / ch;
+    const m = new Float32Array(len), inv = 1 / ch;
     for (let c = 0; c < ch; c++) {
       const d = audioBuffer.getChannelData(c);
-      for (let i = 0; i < len; i++) mono[i] += d[i] * inv;
+      for (let i = 0; i < len; i++) m[i] += d[i] * inv;
     }
-    return mono;
+    return m;
   }
 
-  async function polishAudioBuffer(rawBuffer, params) {
-    const t0 = performance.now();
-    const sr = params.sampleRate || 48000;
-    const monoRaw = toMonoFloat32(rawBuffer);
-    const outLen = Math.max(1, Math.ceil(rawBuffer.duration * sr));
-
+  async function resampleTo48k(audioBuffer, applyEq, eqOpts) {
+    const sr = 48000;
+    const mono = toMono(audioBuffer);
+    const outLen = Math.max(1, Math.ceil(audioBuffer.duration * sr));
     const offline = new OfflineAudioContext(1, outLen, sr);
-    const srcBuf = offline.createBuffer(1, monoRaw.length, rawBuffer.sampleRate);
-    srcBuf.copyToChannel(monoRaw, 0);
+    const sb = offline.createBuffer(1, mono.length, audioBuffer.sampleRate);
+    sb.copyToChannel(mono, 0);
     const src = offline.createBufferSource();
-    src.buffer = srcBuf;
-    const filters = buildEqFilters(offline, params);
-    const comp = offline.createDynamicsCompressor();
-    comp.threshold.value = params.compThreshold;
-    comp.knee.value = 6;
-    comp.ratio.value = params.compRatio;
-    comp.attack.value = 0.012;
-    comp.release.value = 0.140;
-    const makeup = offline.createGain();
-    makeup.gain.value = Math.pow(10, params.makeupDb / 20);
+    src.buffer = sb;
 
-    let node = src;
-    for (const f of filters) { node.connect(f); node = f; }
-    node.connect(comp); comp.connect(makeup); makeup.connect(offline.destination);
+    if (!applyEq) {
+      src.connect(offline.destination);
+    } else {
+      const hp = offline.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85; hp.Q.value = 0.707;
+      const chest = offline.createBiquadFilter(); chest.type = 'peaking'; chest.frequency.value = 130; chest.Q.value = 1.2; chest.gain.value = 1.2;
+      const debox = offline.createBiquadFilter(); debox.type = 'peaking'; debox.frequency.value = 300; debox.Q.value = 1.5; debox.gain.value = eqOpts.debox;
+      const deharsh = offline.createBiquadFilter(); deharsh.type = 'peaking'; deharsh.frequency.value = 3300; deharsh.Q.value = 1.4; deharsh.gain.value = Math.min(0, eqOpts.deharsh);
+      const air = offline.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 9500; air.gain.value = eqOpts.air;
+      const comp = offline.createDynamicsCompressor();
+      comp.threshold.value = -20; comp.knee.value = 6; comp.ratio.value = 2.0; comp.attack.value = 0.012; comp.release.value = 0.140;
+      const mk = offline.createGain(); mk.gain.value = Math.pow(10, 1.5 / 20);
+      src.connect(hp); hp.connect(chest); chest.connect(debox); debox.connect(deharsh); deharsh.connect(air);
+      air.connect(comp); comp.connect(mk); mk.connect(offline.destination);
+    }
     src.start(0);
-    let sig = new Float32Array((await offline.startRendering()).getChannelData(0));
-
-    const rawOffline = new OfflineAudioContext(1, outLen, sr);
-    const rawSrcBuf = rawOffline.createBuffer(1, monoRaw.length, rawBuffer.sampleRate);
-    rawSrcBuf.copyToChannel(monoRaw, 0);
-    const rawSrc = rawOffline.createBufferSource();
-    rawSrc.buffer = rawSrcBuf;
-    rawSrc.connect(rawOffline.destination);
-    rawSrc.start(0);
-    let raw48 = new Float32Array((await rawOffline.startRendering()).getChannelData(0));
-
-    if (params.trim && sig.length > 0) {
-      const win = Math.max(1, Math.floor(0.010 * sr));
-      const nWin = Math.max(1, Math.floor(sig.length / win));
-      let firstActive = -1, lastActive = -1;
-      for (let w = 0; w < nWin; w++) {
-        let sumSq = 0; const base = w * win;
-        for (let k = 0; k < win; k++) { const v = sig[base + k]; sumSq += v * v; }
-        if (Math.sqrt(sumSq / win) > params.rmsThreshold) {
-          if (firstActive === -1) firstActive = w;
-          lastActive = w;
-        }
-      }
-      if (firstActive !== -1) {
-        const ts = Math.max(0, Math.floor(firstActive * win - (params.headMs / 1000) * sr));
-        const te = Math.min(sig.length, Math.floor((lastActive + 1) * win + (params.tailMs / 1000) * sr));
-        sig = sig.slice(ts, te);
-        raw48 = raw48.slice(ts, te);
-      }
-    }
-
-    if (params.lufs && sig.length > 0) {
-      let sumSq = 0, peak = 0;
-      for (let i = 0; i < sig.length; i++) {
-        const v = sig[i]; sumSq += v * v;
-        const a = Math.abs(v); if (a > peak) peak = a;
-      }
-      const activeRms = Math.sqrt(sumSq / sig.length) + 1e-8;
-      const targetRms = Math.pow(10, (params.targetLufs - 1.5) / 20);
-      const gain = Math.min(targetRms / activeRms, 0.84 / (peak + 1e-8));
-      for (let i = 0; i < sig.length; i++) sig[i] *= gain;
-
-      // Match raw48 perceived level fairly for honest A/B listening
-      let rSum = 0, rPeak = 0;
-      for (let i = 0; i < raw48.length; i++) {
-        const v = raw48[i]; rSum += v * v;
-        const a = Math.abs(v); if (a > rPeak) rPeak = a;
-      }
-      const rGain = Math.min(targetRms / (Math.sqrt(rSum / raw48.length) + 1e-8), 0.84 / (rPeak + 1e-8));
-      for (let i = 0; i < raw48.length; i++) raw48[i] *= rGain;
-    }
-
-    const fadeIn = Math.min(Math.floor(sig.length / 6), Math.floor(0.022 * sr));
-    const fadeOut = Math.min(Math.floor(sig.length / 5), Math.floor(0.040 * sr));
-    for (let i = 0; i < fadeIn; i++) sig[i] *= i / Math.max(1, fadeIn - 1);
-    const fStart = sig.length - fadeOut;
-    for (let i = 0; i < fadeOut; i++) sig[fStart + i] *= 0.5 * (1 + Math.cos((Math.PI * i) / Math.max(1, fadeOut - 1)));
-
-    let finalPeak = 0;
-    for (let i = 0; i < sig.length; i++) {
-      sig[i] = Math.max(-0.999, Math.min(0.999, sig[i]));
-      const a = Math.abs(sig[i]); if (a > finalPeak) finalPeak = a;
-    }
-    const wavBytes = encodeWavPCM16(sig, sr);
-    return {
-      sampleRate: sr,
-      rawSamples: raw48,
-      studioSamples: sig,
-      rawDurationS: rawBuffer.duration,
-      outDurationS: sig.length / sr,
-      peakDbfs: 20 * Math.log10(Math.max(1e-6, finalPeak)),
-      elapsedMs: performance.now() - t0,
-      wavBlob: new Blob([wavBytes], { type: 'audio/wav' }),
-      wavBytes
-    };
+    return new Float32Array((await offline.startRendering()).getChannelData(0));
   }
 
-  function encodeWavPCM16(samples, sampleRate) {
+  function trimEdgesWithGuard(sig, sr, headMs, tailMs, rmsThresh = 0.0028) {
+    const win = Math.max(1, Math.floor(0.010 * sr));
+    const nWin = Math.floor(sig.length / win);
+    if (nWin < 4) return sig;
+    let first = -1, last = -1;
+    for (let w = 0; w < nWin; w++) {
+      let s = 0, base = w * win;
+      for (let k = 0; k < win; k++) { const v = sig[base + k]; s += v * v; }
+      if (Math.sqrt(s / win) > rmsThresh) { if (first === -1) first = w; last = w; }
+    }
+    if (first === -1) return sig;
+    const i0 = Math.max(0, Math.floor(first * win - (headMs / 1000) * sr));
+    const i1 = Math.min(sig.length, Math.floor((last + 1) * win + (tailMs / 1000) * sr));
+    return sig.slice(i0, i1);
+  }
+
+  function compressInternalPausesJS(sig, sr, maxPauseMs, targetPauseMs, headMs, tailMs, rmsThresh = 0.0040) {
+    const win = Math.max(1, Math.floor(0.010 * sr));
+    const nWin = Math.floor(sig.length / win);
+    if (nWin < 12) return { samples: sig, pausesCut: 0, secondsSaved: 0 };
+
+    const isSil = new Uint8Array(nWin);
+    let firstAct = -1, lastAct = -1;
+    for (let w = 0; w < nWin; w++) {
+      let s = 0, base = w * win;
+      for (let k = 0; k < win; k++) { const v = sig[base + k]; s += v * v; }
+      if (Math.sqrt(s / win) <= rmsThresh) isSil[w] = 1;
+      else { if (firstAct === -1) firstAct = w; lastAct = w; }
+    }
+    if (firstAct === -1) return { samples: sig, pausesCut: 0, secondsSaved: 0 };
+
+    const maxW = Math.round(maxPauseMs / 10);
+    const headW = Math.round(headMs / 10);
+    const tailW = Math.round(tailMs / 10);
+    const keepMid = Math.max(0, Math.floor(((targetPauseMs - headMs - tailMs) / 1000) * sr));
+    const runs = [];
+    let i = firstAct;
+    while (i <= lastAct) {
+      if (isSil[i]) {
+        let j = i;
+        while (j <= lastAct && isSil[j]) j++;
+        const lenW = j - i;
+        if (lenW >= maxW && lenW > tailW + headW + 2) {
+          const cStart = (i + tailW) * win;
+          const cEnd = (j - headW) * win;
+          if (cEnd - cStart > keepMid + Math.floor(0.04 * sr)) runs.push([cStart, cEnd]);
+        }
+        i = j;
+      } else i++;
+    }
+    if (!runs.length) return { samples: sig, pausesCut: 0, secondsSaved: 0 };
+
+    const xfade = Math.max(1, Math.floor(0.018 * sr));
+    const chunks = [];
+    let cursor = 0, removed = 0;
+    for (const [cStart, cEnd] of runs) {
+      const left = sig.slice(cursor, cStart);
+      if (left.length > xfade) {
+        const s0 = left.length - xfade;
+        for (let k = 0; k < xfade; k++) left[s0 + k] *= 0.5 * (1 + Math.cos((Math.PI * k) / xfade));
+      }
+      chunks.push(left);
+      if (keepMid > 0) chunks.push(new Float32Array(keepMid));
+      cursor = cEnd;
+      removed += (cEnd - cStart) - keepMid;
+    }
+    const tail = sig.slice(cursor);
+    if (tail.length > xfade) {
+      for (let k = 0; k < xfade; k++) tail[k] *= 0.5 * (1 - Math.cos((Math.PI * k) / xfade));
+    }
+    chunks.push(tail);
+    const totalLen = chunks.reduce((a, b) => a + b.length, 0);
+    const out = new Float32Array(totalLen);
+    let off = 0;
+    for (const c of chunks) { out.set(c, off); off += c.length; }
+    return { samples: out, pausesCut: runs.length, secondsSaved: removed / sr };
+  }
+
+  function normalizeAndFade(sig, sr, targetLufs = -15.0) {
+    const out = new Float32Array(sig);
+    let sumSq = 0, peak = 0;
+    for (let i = 0; i < out.length; i++) {
+      const v = out[i]; sumSq += v * v;
+      const a = Math.abs(v); if (a > peak) peak = a;
+    }
+    const activeRms = Math.sqrt(sumSq / Math.max(1, out.length)) + 1e-8;
+    const targetRms = Math.pow(10, (targetLufs - 1.5) / 20);
+    const gain = Math.min(targetRms / activeRms, 0.84 / (peak + 1e-8));
+    for (let i = 0; i < out.length; i++) out[i] = Math.max(-0.999, Math.min(0.999, out[i] * gain));
+
+    const fi = Math.min(Math.floor(out.length / 6), Math.floor(0.022 * sr));
+    const fo = Math.min(Math.floor(out.length / 5), Math.floor(0.040 * sr));
+    for (let i = 0; i < fi; i++) out[i] *= i / Math.max(1, fi - 1);
+    const fs = out.length - fo;
+    for (let i = 0; i < fo; i++) out[fs + i] *= 0.5 * (1 + Math.cos((Math.PI * i) / Math.max(1, fo - 1)));
+    return out;
+  }
+
+  function encodeWavPCM16(samples, sr) {
     const n = samples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
     const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
     ws(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
     v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
     v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * 2, true);
     let off = 44;
     for (let i = 0; i < n; i++) {
@@ -1574,525 +744,780 @@ window.__VOICEGRAFT_EMBEDDED_DEMO_B64 = "";
     return new Uint8Array(buf);
   }
 
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
   function fmtTime(sec) {
     const s = Math.max(0, sec), m = Math.floor(s / 60), rem = s - m * 60;
     return `${String(m).padStart(2, '0')}:${rem < 10 ? '0' : ''}${rem.toFixed(1)}`;
   }
 
-  function getSelectedItem() { return state.items.find((x) => x.id === state.selectedId) || null; }
+  function fmtSrt(sec) {
+    const msTotal = Math.max(0, Math.round(sec * 1000));
+    const h = Math.floor(msTotal / 3600000);
+    const m = Math.floor((msTotal % 3600000) / 60000);
+    const s = Math.floor((msTotal % 60000) / 1000);
+    const ms = msTotal % 1000;
+    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')},${String(ms).padStart(3,'0')}`;
+  }
 
-  function stopPlayback(resetOffset = true) {
-    if (state.sourceNode) {
-      try { state.sourceNode.onended = null; state.sourceNode.stop(); } catch (_) {}
-      state.sourceNode = null;
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  /* Iterative Radix-2 Cooley-Tukey FFT for real acoustic spectral audit */
+  function fftRealMagSq(frame) {
+    const N = frame.length;
+    const re = new Float64Array(N);
+    const im = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      const w = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (N - 1)));
+      re[i] = frame[i] * w;
     }
-    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
-    state.playing = false;
-    if (resetOffset) state.playOffset = 0;
-    el.playBtn.textContent = '▶ 播放对比';
-    drawWaveform(state.playOffset);
-  }
-
-  function currentPlayPos() {
-    if (!state.playing || !state.audioCtx) return state.playOffset;
-    return state.playOffset + (state.audioCtx.currentTime - state.playStartCtxTime);
-  }
-
-  function startPlayback(fromSec) {
-    const item = getSelectedItem();
-    if (!item) return;
-    stopDemoPlayback();
-    stopPlayback(false);
-    const ctx = getAudioContext();
-    const samples = state.mode === 'raw' ? item.result.rawSamples : item.result.studioSamples;
-    const buf = ctx.createBuffer(1, samples.length, item.result.sampleRate);
-    buf.copyToChannel(samples, 0);
-    const dur = buf.duration;
-    const offset = Math.max(0, Math.min(dur - 0.01, fromSec ?? state.playOffset));
-
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    src.connect(ctx.destination);
-    src.onended = () => {
-      if (state.sourceNode === src) {
-        state.playing = false; state.sourceNode = null; state.playOffset = 0;
-        el.playBtn.textContent = '▶ 播放对比'; drawWaveform(0);
+    // Bit reversal
+    for (let i = 1, j = 0; i < N; i++) {
+      let bit = N >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; }
+    }
+    for (let len = 2; len <= N; len <<= 1) {
+      const ang = (-2 * Math.PI) / len;
+      const wlenRe = Math.cos(ang), wlenIm = Math.sin(ang);
+      for (let i = 0; i < N; i += len) {
+        let wRe = 1, wIm = 0;
+        const half = len >> 1;
+        for (let j = 0; j < half; j++) {
+          const uRe = re[i + j], uIm = im[i + j];
+          const vRe = re[i + j + half] * wRe - im[i + j + half] * wIm;
+          const vIm = re[i + j + half] * wIm + im[i + j + half] * wRe;
+          re[i + j] = uRe + vRe; im[i + j] = uIm + vIm;
+          re[i + j + half] = uRe - vRe; im[i + j + half] = uIm - vIm;
+          const nwRe = wRe * wlenRe - wIm * wlenIm;
+          wIm = wRe * wlenIm + wIm * wlenRe;
+          wRe = nwRe;
+        }
       }
-    };
-    state.sourceNode = src;
-    state.playStartCtxTime = ctx.currentTime;
-    state.playOffset = offset;
-    state.playing = true;
-    el.playBtn.textContent = '❚❚ 暂停';
-    src.start(0, offset);
-
-    const tick = () => {
-      if (!state.playing) return;
-      const pos = state.playOffset + (ctx.currentTime - state.playStartCtxTime);
-      drawWaveform(Math.min(dur, pos));
-      state.rafId = requestAnimationFrame(tick);
-    };
-    state.rafId = requestAnimationFrame(tick);
-  }
-
-  function setAuditionMode(mode) {
-    if (state.mode === mode) return;
-    const wasPlaying = state.playing;
-    const pos = currentPlayPos();
-    state.mode = mode;
-    updateModeUI();
-    if (wasPlaying) startPlayback(pos);
-    else drawWaveform(pos);
-  }
-
-  function updateModeUI() {
-    el.btnModeRaw.className = 'ab-btn' + (state.mode === 'raw' ? ' active-raw' : '');
-    el.btnModeStudio.className = 'ab-btn' + (state.mode === 'studio' ? ' active-studio' : '');
-    el.waveBadge.textContent = state.mode === 'raw'
-      ? '正在试听：洗前原声（点右边可实时切到洗后效果）'
-      : '正在试听：棚录洗音后（点左边可实时切回洗前原声）';
-  }
-
-  function drawWaveform(playPosSec = 0) {
-    const item = getSelectedItem();
-    const canvas = el.waveCanvas, ctx2d = canvas.getContext('2d');
-    const W = canvas.width, H = canvas.height;
-    ctx2d.clearRect(0, 0, W, H);
-    ctx2d.fillStyle = '#1d2126';
-    ctx2d.fillRect(0, 0, W, H);
-    if (!item) return;
-
-    const samples = state.mode === 'raw' ? item.result.rawSamples : item.result.studioSamples;
-    const dur = item.result.outDurationS;
-    const step = Math.max(1, Math.floor(samples.length / W));
-    const mid = H / 2;
-    const px = dur > 0 ? Math.floor((playPosSec / dur) * W) : 0;
-
-    ctx2d.strokeStyle = 'rgba(255,255,255,0.12)';
-    ctx2d.beginPath(); ctx2d.moveTo(0, mid); ctx2d.lineTo(W, mid); ctx2d.stroke();
-
-    const activeColor = state.mode === 'raw' ? '#f06c67' : '#3be0a6';
-    const dimColor = state.mode === 'raw' ? 'rgba(240,108,103,0.34)' : 'rgba(59,224,166,0.34)';
-    for (let x = 0; x < W; x++) {
-      let minV = 1, maxV = -1;
-      const s = x * step, e = Math.min(samples.length, s + step);
-      for (let i = s; i < e; i++) { const v = samples[i]; if (v < minV) minV = v; if (v > maxV) maxV = v; }
-      const y1 = mid - maxV * (mid - 8), y2 = mid - minV * (mid - 8);
-      ctx2d.fillStyle = x <= px ? activeColor : dimColor;
-      ctx2d.fillRect(x, y1, 1, Math.max(1.5, y2 - y1));
     }
-    ctx2d.fillStyle = '#fff';
-    ctx2d.fillRect(Math.min(W - 2, Math.max(0, px)), 4, 2, H - 8);
-    el.timeNow.textContent = fmtTime(playPosSec);
-    el.timeTotal.textContent = fmtTime(dur);
+    const halfN = (N >> 1) + 1;
+    const magSq = new Float64Array(halfN);
+    for (let k = 0; k < halfN; k++) magSq[k] = re[k] * re[k] + im[k] * im[k];
+    return magSq;
   }
 
-  function selectItem(id) {
-    stopPlayback(true);
-    state.selectedId = id;
-    const item = getSelectedItem();
-    if (!item) return;
-    el.auditionPanel.classList.add('visible');
-    el.reprocessBtn.disabled = false;
-    el.activeFileName.textContent = item.fileName;
-    el.activeSummary.textContent = `耗时 ${(item.result.elapsedMs / 1000).toFixed(2)} 秒 · 已自动防吞字 · 48kHz 无损 WAV`;
-    updateModeUI();
-    drawWaveform(0);
-    renderQueue();
+  /* ===================== Navigation ===================== */
+  function stopAllAudio() {
+    stopBatchPlay(false);
+    stopQaPlay();
+    stopDemoPlay();
   }
 
-  function downloadItem(item) {
-    if (!item) return;
-    const url = URL.createObjectURL(item.result.wavBlob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `${item.baseName}_棚录洗音版.wav`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  function switchMainTab(paneId) {
+    stopAllAudio();
+    document.querySelectorAll('.nav-tab').forEach((b) => {
+      const active = b.dataset.pane === paneId;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('.pane').forEach((p) => p.classList.toggle('active', p.id === paneId));
+  }
+  document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchMainTab(b.dataset.pane)));
+
+  /* ===================== TAB 1: BATCH POLISH + PAUSE CUTTER + SRT ===================== */
+  const bState = {
+    clips: [], // { id, name, baseName, rawBuffer, caption, raw48, after48, pausesCut, savedS }
+    stitchedRaw: null,
+    stitchedAfter: null,
+    stitchedBlob: null,
+    srtText: '',
+    mode: 'after',
+    playing: false,
+    srcNode: null,
+    startCtxT: 0,
+    offset: 0,
+    raf: null
+  };
+
+  function bShowStatus(msg, kind = 'info') {
+    const el = $('bStatus');
+    el.textContent = msg; el.className = `status-bar show ${kind}`;
   }
 
-  function renderQueue() {
-    if (state.items.length <= 1) {
-      el.queueBox.classList.remove('visible');
+  function readBatchOpts() {
+    return {
+      cutPauses: $('optCutPauses').checked,
+      studioEq: $('optStudioEq').checked,
+      gapS: parseFloat($('optGap').value),
+      debox: parseFloat($('sDebox').value),
+      deharsh: parseFloat($('sDeharsh').value),
+      air: parseFloat($('sAir').value),
+      headMs: parseFloat($('sHead').value),
+      tailMs: parseFloat($('sTail').value),
+      maxPauseMs: parseFloat($('sMaxPause').value)
+    };
+  }
+
+  function syncAdvLabels() {
+    $('vDebox').textContent = `${Number($('sDebox').value).toFixed(1)} dB`;
+    $('vDeharsh').textContent = `${Number($('sDeharsh').value).toFixed(1)} dB`;
+    $('vAir').textContent = `+${Number($('sAir').value).toFixed(1)} dB`;
+    $('vHead').textContent = `${$('sHead').value} ms`;
+    $('vTail').textContent = `${$('sTail').value} ms`;
+    $('vMaxPause').textContent = `${$('sMaxPause').value} ms`;
+  }
+  ['sDebox','sDeharsh','sAir','sHead','sTail','sMaxPause'].forEach((id) => $(id).addEventListener('input', syncAdvLabels));
+  syncAdvLabels();
+
+  async function processAllBatchClips() {
+    if (!bState.clips.length) {
+      $('bOutputArea').style.display = 'none';
+      $('bReprocessBtn').disabled = true;
       return;
     }
-    el.queueBox.classList.add('visible');
-    el.queueList.innerHTML = '';
-    for (const item of state.items) {
-      const row = document.createElement('div');
-      row.className = 'queue-item' + (item.id === state.selectedId ? ' selected' : '');
-      const left = document.createElement('div');
-      left.innerHTML = `<strong>${escapeHtml(item.fileName)}</strong> <span style="color:var(--ink-soft);font-size:12px;">(${item.result.outDurationS.toFixed(1)}s)</span>`;
-      const right = document.createElement('div');
-      right.style.display = 'flex'; right.style.gap = '7px';
-      const b1 = document.createElement('button');
-      b1.type = 'button'; b1.className = 'btn btn-secondary btn-sm';
-      b1.textContent = item.id === state.selectedId ? '试听中' : '切换试听';
-      b1.onclick = () => selectItem(item.id);
-      const b2 = document.createElement('button');
-      b2.type = 'button'; b2.className = 'btn btn-studio btn-sm';
-      b2.textContent = '下载';
-      b2.onclick = () => downloadItem(item);
-      right.append(b1, b2);
-      row.append(left, right);
-      el.queueList.appendChild(row);
-    }
-  }
+    stopBatchPlay(true);
+    const t0 = performance.now();
+    const opts = readBatchOpts();
+    const sr = 48000;
+    const gapSamples = new Float32Array(Math.max(0, Math.round(opts.gapS * sr)));
 
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
+    let totalPauses = 0, totalSaved = 0;
+    const rawParts = [], afterParts = [];
+    const srtBlocks = [];
+    let cursorS = 0;
 
-  async function reprocessSelected() {
-    const item = getSelectedItem();
-    if (!item) return;
-    stopPlayback(true);
-    const params = readParams();
-    item.params = { ...params };
-    item.result = await polishAudioBuffer(item.rawBuffer, params);
-    selectItem(item.id);
-    showStatus(`已按当前模式重新洗好「${item.fileName}」（耗时 ${(item.result.elapsedMs / 1000).toFixed(2)} 秒）。`, 'ok');
-  }
+    for (let idx = 0; idx < bState.clips.length; idx++) {
+      const c = bState.clips[idx];
+      const rawResamp = await resampleTo48k(c.rawBuffer, false, opts);
+      let afterSig = await resampleTo48k(c.rawBuffer, opts.studioEq, opts);
+      afterSig = trimEdgesWithGuard(afterSig, sr, opts.headMs, opts.tailMs);
+      let pausesCut = 0, savedS = 0;
+      if (opts.cutPauses) {
+        const comp = compressInternalPausesJS(afterSig, sr, opts.maxPauseMs, 150, opts.headMs, opts.tailMs);
+        afterSig = comp.samples; pausesCut = comp.pausesCut; savedS = comp.secondsSaved;
+      }
+      afterSig = normalizeAndFade(afterSig, sr, -15.0);
+      const rawNorm = normalizeAndFade(rawResamp, sr, -15.0);
 
-  async function processArrayBuffer(arrBuf, fileName) {
-    const params = readParams();
-    const ctx = getAudioContext();
-    const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
-    const res = await polishAudioBuffer(decoded, params);
-    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const baseName = fileName.replace(/\.[^.]+$/, '');
-    state.items.unshift({ id, fileName, baseName, rawBuffer: decoded, params: { ...params }, result: res });
-    selectItem(id);
-    return res;
-  }
+      c.raw48 = rawNorm;
+      c.after48 = afterSig;
+      c.pausesCut = pausesCut;
+      c.savedS = savedS;
+      c.outDurS = afterSig.length / sr;
+      c.startS = cursorS;
+      c.endS = cursorS + c.outDurS;
 
-  async function handleFiles(fileList) {
-    const files = Array.from(fileList || []).filter(Boolean);
-    if (!files.length) return;
-    stopDemoPlayback();
-    showStatus(`正在本地洗音 ${files.length} 个文件（不上传服务器）...`, 'info');
-    let ok = 0;
-    for (const f of files) {
-      try {
-        await processArrayBuffer(await f.arrayBuffer(), f.name);
-        ok++;
-      } catch (err) {
-        console.error(err);
-        showStatus(`「${f.name}」无法解码，请确认它是有效的 WAV / MP3 / M4A 音频。`, 'err');
+      totalPauses += pausesCut;
+      totalSaved += savedS;
+
+      rawParts.push(rawNorm);
+      afterParts.push(afterSig);
+      if (idx < bState.clips.length - 1 && gapSamples.length > 0) {
+        rawParts.push(gapSamples);
+        afterParts.push(gapSamples);
+        cursorS = c.endS + opts.gapS;
+      } else {
+        cursorS = c.endS;
       }
     }
-    if (ok > 0) {
-      showStatus('洗音完成！点下方「播放对比」，播到一半直接点「洗前原声 / 棚录洗音后」听差距。', 'ok');
-    }
+
+    const concat = (parts) => {
+      const n = parts.reduce((a, b) => a + b.length, 0);
+      const out = new Float32Array(n);
+      let off = 0;
+      for (const p of parts) { out.set(p, off); off += p.length; }
+      return out;
+    };
+    bState.stitchedRaw = concat(rawParts);
+    bState.stitchedAfter = concat(afterParts);
+    const wavBytes = encodeWavPCM16(bState.stitchedAfter, sr);
+    bState.stitchedBlob = new Blob([wavBytes], { type: 'audio/wav' });
+    rebuildSrtText();
+
+    const dt = (performance.now() - t0) / 1000;
+    const nClips = bState.clips.length;
+    const pauseNote = totalPauses > 0
+      ? `砍掉 ${totalPauses} 处呆滞长停顿（省出 ${totalSaved.toFixed(2)} 秒废气口，0 吞字）`
+      : `已保留 55ms/95ms 防吞字呼吸垫`;
+    $('bBannerText').textContent = `✅ 已完成 ${nClips} 条精修拼接（共 ${cursorS.toFixed(1)} 秒 · 耗时 ${dt.toFixed(2)}s）· ${pauseNote}`;
+    $('bOutputArea').style.display = 'block';
+    $('bReprocessBtn').disabled = false;
+    updateBatchModeUI();
+    drawBatchWave(0);
+    renderClipRows();
+    bShowStatus(`全部处理完毕！点下方「播放对比」无缝切换洗前/洗后，满意直接点按钮下载整轨 WAV 和 .srt 字幕。`, 'ok');
+    return { clipCount: nClips, totalDurS: Number(cursorS.toFixed(2)), pausesCut: totalPauses, savedS: Number(totalSaved.toFixed(2)), wavBytes: wavBytes.length, srtLines: bState.srtText.split('\n').length };
   }
 
-  async function loadRealVoiceDemoIntoWorkbench() {
-    stopDemoPlayback();
-    showStatus('正在载入真实卧室闷糊 AI 配音原声并执行洗音...', 'info');
+  function rebuildSrtText() {
+    bState.srtText = bState.clips.map((c, idx) =>
+      `${idx + 1}\n${fmtSrt(c.startS)} --> ${fmtSrt(c.endS)}\n${(c.caption || c.baseName).trim()}\n`
+    ).join('\n');
+  }
+
+  function renderClipRows() {
+    const box = $('bClipsList');
+    box.innerHTML = '';
+    bState.clips.forEach((c, idx) => {
+      const row = document.createElement('div');
+      row.className = 'clip-row';
+      row.innerHTML = `
+        <div class="clip-idx">${idx + 1}</div>
+        <div>
+          <div class="clip-meta-name">${esc(c.name)}</div>
+          <div class="clip-meta-sub">${fmtTime(c.startS)}–${fmtTime(c.endS)} (${c.outDurS.toFixed(1)}s${c.pausesCut ? ` · 砍${c.pausesCut}处空拍` : ''})</div>
+        </div>
+        <input type="text" class="clip-srt-input" value="${esc(c.caption)}" placeholder="输入这一句的字幕文案..." />
+        <div class="clip-ops"></div>
+      `;
+      const inp = row.querySelector('.clip-srt-input');
+      inp.addEventListener('input', () => { c.caption = inp.value; rebuildSrtText(); });
+      const ops = row.querySelector('.clip-ops');
+
+      const bUp = document.createElement('button');
+      bUp.type = 'button'; bUp.className = 'btn btn-secondary btn-sm'; bUp.textContent = '↑'; bUp.disabled = idx === 0;
+      bUp.onclick = () => { [bState.clips[idx - 1], bState.clips[idx]] = [bState.clips[idx], bState.clips[idx - 1]]; processAllBatchClips(); };
+
+      const bDl = document.createElement('button');
+      bDl.type = 'button'; bDl.className = 'btn btn-secondary btn-sm'; bDl.textContent = '单条WAV';
+      bDl.onclick = () => triggerDownload(new Blob([encodeWavPCM16(c.after48, 48000)], { type: 'audio/wav' }), `${c.baseName}_精修.wav`);
+
+      const bDel = document.createElement('button');
+      bDel.type = 'button'; bDel.className = 'btn btn-secondary btn-sm'; bDel.textContent = '×';
+      bDel.onclick = () => { bState.clips.splice(idx, 1); processAllBatchClips(); };
+
+      ops.append(bUp, bDl, bDel);
+      box.appendChild(row);
+    });
+  }
+
+  function stopBatchPlay(reset = true) {
+    if (bState.srcNode) { try { bState.srcNode.onended = null; bState.srcNode.stop(); } catch (_) {} bState.srcNode = null; }
+    if (bState.raf) { cancelAnimationFrame(bState.raf); bState.raf = null; }
+    bState.playing = false;
+    if (reset) bState.offset = 0;
+    $('bPlayBtn').textContent = '▶ 播放对比';
+    drawBatchWave(bState.offset);
+  }
+
+  function batchCurPos() {
+    if (!bState.playing || !sharedAudioCtx) return bState.offset;
+    return bState.offset + (sharedAudioCtx.currentTime - bState.startCtxT);
+  }
+
+  function startBatchPlay(fromSec) {
+    const samples = bState.mode === 'raw' ? bState.stitchedRaw : bState.stitchedAfter;
+    if (!samples) return;
+    stopDemoPlay(); stopQaPlay(); stopBatchPlay(false);
+    const ctx = getCtx();
+    const buf = ctx.createBuffer(1, samples.length, 48000);
+    buf.copyToChannel(samples, 0);
+    const dur = buf.duration;
+    const off = Math.max(0, Math.min(dur - 0.01, fromSec ?? bState.offset));
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.connect(ctx.destination);
+    src.onended = () => {
+      if (bState.srcNode === src) { bState.playing = false; bState.srcNode = null; bState.offset = 0; $('bPlayBtn').textContent = '▶ 播放对比'; drawBatchWave(0); }
+    };
+    bState.srcNode = src; bState.startCtxT = ctx.currentTime; bState.offset = off; bState.playing = true;
+    $('bPlayBtn').textContent = '❚❚ 暂停';
+    src.start(0, off);
+    const tick = () => {
+      if (!bState.playing) return;
+      drawBatchWave(Math.min(dur, bState.offset + (ctx.currentTime - bState.startCtxT)));
+      bState.raf = requestAnimationFrame(tick);
+    };
+    bState.raf = requestAnimationFrame(tick);
+  }
+
+  function updateBatchModeUI() {
+    $('bModeRaw').className = 'ab-btn' + (bState.mode === 'raw' ? ' active-raw' : '');
+    $('bModeAfter').className = 'ab-btn' + (bState.mode === 'after' ? ' active-studio' : '');
+    $('bWaveHint').textContent = bState.mode === 'raw' ? '正在试听：洗前原声拼接' : '正在试听：精修去停顿成片（48kHz）';
+  }
+
+  function drawBatchWave(posSec = 0) {
+    const canvas = $('bWaveCanvas'), c2d = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    c2d.fillStyle = '#1d2126'; c2d.fillRect(0, 0, W, H);
+    const samples = bState.mode === 'raw' ? bState.stitchedRaw : bState.stitchedAfter;
+    if (!samples) return;
+    const dur = samples.length / 48000, step = Math.max(1, Math.floor(samples.length / W)), mid = H / 2;
+    const px = dur > 0 ? Math.floor((posSec / dur) * W) : 0;
+    c2d.strokeStyle = 'rgba(255,255,255,0.12)'; c2d.beginPath(); c2d.moveTo(0, mid); c2d.lineTo(W, mid); c2d.stroke();
+    const act = bState.mode === 'raw' ? '#f06c67' : '#3be0a6';
+    const dim = bState.mode === 'raw' ? 'rgba(240,108,103,0.34)' : 'rgba(59,224,166,0.34)';
+    for (let x = 0; x < W; x++) {
+      let mn = 1, mx = -1;
+      const s = x * step, e = Math.min(samples.length, s + step);
+      for (let i = s; i < e; i++) { const v = samples[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+      c2d.fillStyle = x <= px ? act : dim;
+      c2d.fillRect(x, mid - mx * (mid - 7), 1, Math.max(1.5, (mx - mn) * (mid - 7)));
+    }
+    // Draw clip stitch markers on After view
+    if (bState.mode === 'after' && bState.clips.length > 1) {
+      c2d.fillStyle = 'rgba(255,205,112,0.55)';
+      for (let i = 0; i < bState.clips.length - 1; i++) {
+        const mx = Math.floor((bState.clips[i].endS / dur) * W);
+        c2d.fillRect(mx, 0, 1.5, H);
+      }
+    }
+    c2d.fillStyle = '#fff'; c2d.fillRect(Math.min(W - 2, Math.max(0, px)), 4, 2, H - 8);
+    $('bTimeNow').textContent = fmtTime(posSec);
+    $('bTimeTotal').textContent = fmtTime(dur);
+  }
+
+  async function addBatchFiles(fileList) {
+    const files = Array.from(fileList || []).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN', { numeric: true }));
+    if (!files.length) return;
+    bShowStatus(`正在解码并精修 ${files.length} 条音频...`, 'info');
+    const ctx = getCtx();
+    for (const f of files) {
+      try {
+        const buf = await ctx.decodeAudioData((await f.arrayBuffer()).slice(0));
+        const base = f.name.replace(/\.[^.]+$/, '');
+        bState.clips.push({ id: `${Date.now()}_${Math.random()}`, name: f.name, baseName: base, rawBuffer: buf, caption: base });
+      } catch (e) {
+        bShowStatus(`「${f.name}」解码失败，请确认是常见音频格式。`, 'err');
+      }
+    }
+    await processAllBatchClips();
+  }
+
+  async function loadRealBatchDemo() {
+    bShowStatus('正在载入 2 段真实 AI 配音演示（棚录洗音 + 砍停顿 + 拼接导 SRT）...', 'info');
+    bState.clips = [];
+    const ctx = getCtx();
     try {
-      let arrBuf = null;
       if (window.__VOICEGRAFT_EMBEDDED_DEMO_B64) {
         const bin = atob(window.__VOICEGRAFT_EMBEDDED_DEMO_B64);
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        arrBuf = bytes.buffer;
+        const buf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+        bState.clips.push({
+          id: 'offline_1', name: '01_卧室闷糊原声_实测.mp3', baseName: '01_卧室闷糊原声_实测',
+          rawBuffer: buf, caption: '现在这段声音没换任何麦克风，只用了一条纯数学滤镜，直接从出租屋走进专业录音棚。'
+        });
       } else {
-        const resp = await fetch('demos/demo3_bedroom_before.mp3');
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        arrBuf = await resp.arrayBuffer();
+        const pair = [
+          ['01_塑料客服开场.mp3', 'demos/demo1_hero_before.mp3', '2026年11月，那通凌晨三点的电话，我真的不敢接。'],
+          ['02_卧室闷糊解说.mp3', 'demos/demo3_bedroom_before.mp3', '现在这段声音没换任何麦克风，直接从出租屋走进专业录音棚。']
+        ];
+        for (const [name, url, cap] of pair) {
+          const r = await fetch(url);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const buf = await ctx.decodeAudioData((await r.arrayBuffer()).slice(0));
+          bState.clips.push({ id: name, name, baseName: name.replace(/\.[^.]+$/, ''), rawBuffer: buf, caption: cap });
+        }
       }
-      await processArrayBuffer(arrBuf, '真实AI配音_卧室闷糊原声.mp3');
-      showStatus('已载入真实人声原声并洗好！直接点「播放对比」并在播放时切换「洗前原声 / 棚录洗音后」。', 'ok');
-      document.getElementById('workbenchAnchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return await processAllBatchClips();
     } catch (err) {
-      console.error(err);
-      showStatus('当前是本地离线打开，请直接把电脑里的任意配音文件拖进虚线框即可洗音！', 'info');
+      bShowStatus('离线单文件模式请直接拖入你的电脑本地配音文件！', 'info');
+      return null;
     }
   }
 
-  // Events
-  el.pickBtn.addEventListener('click', (e) => { e.stopPropagation(); el.fileInput.click(); });
-  el.realDemoBtn.addEventListener('click', (e) => { e.stopPropagation(); loadRealVoiceDemoIntoWorkbench(); });
-  el.loadRealDemoFromCard.addEventListener('click', () => loadRealVoiceDemoIntoWorkbench());
-  el.dropzone.addEventListener('click', () => el.fileInput.click());
-  el.dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') el.fileInput.click(); });
-  el.fileInput.addEventListener('change', (e) => { handleFiles(e.target.files); e.target.value = ''; });
+  $('bPickBtn').addEventListener('click', (e) => { e.stopPropagation(); $('bFileInput').click(); });
+  $('bDemoBtn').addEventListener('click', (e) => { e.stopPropagation(); loadRealBatchDemo(); });
+  $('bDropzone').addEventListener('click', () => $('bFileInput').click());
+  $('bFileInput').addEventListener('change', (e) => { addBatchFiles(e.target.files); e.target.value = ''; });
+  ['dragenter','dragover'].forEach((ev) => $('bDropzone').addEventListener(ev, (e) => { e.preventDefault(); $('bDropzone').classList.add('dragover'); }));
+  ['dragleave','drop'].forEach((ev) => $('bDropzone').addEventListener(ev, (e) => { e.preventDefault(); $('bDropzone').classList.remove('dragover'); }));
+  $('bDropzone').addEventListener('drop', (e) => addBatchFiles(e.dataTransfer.files));
 
-  ['dragenter', 'dragover'].forEach((ev) => el.dropzone.addEventListener(ev, (e) => {
-    e.preventDefault(); e.stopPropagation(); el.dropzone.classList.add('dragover');
-  }));
-  ['dragleave', 'drop'].forEach((ev) => el.dropzone.addEventListener(ev, (e) => {
-    e.preventDefault(); e.stopPropagation(); el.dropzone.classList.remove('dragover');
-  }));
-  el.dropzone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
-
-  el.presetRow.addEventListener('click', (e) => {
-    const btn = e.target.closest('.preset-btn');
-    if (btn) applyPreset(btn.dataset.preset, true);
+  $('bReprocessBtn').addEventListener('click', () => processAllBatchClips());
+  ['optCutPauses','optStudioEq','optGap'].forEach((id) => $(id).addEventListener('change', () => { if (bState.clips.length) processAllBatchClips(); }));
+  $('bModeRaw').addEventListener('click', () => {
+    if (bState.mode === 'raw') return;
+    const was = bState.playing, pos = batchCurPos();
+    bState.mode = 'raw'; updateBatchModeUI();
+    if (was) startBatchPlay(pos); else drawBatchWave(pos);
+  });
+  $('bModeAfter').addEventListener('click', () => {
+    if (bState.mode === 'after') return;
+    const was = bState.playing, pos = batchCurPos();
+    bState.mode = 'after'; updateBatchModeUI();
+    if (was) startBatchPlay(pos); else drawBatchWave(pos);
+  });
+  $('bPlayBtn').addEventListener('click', () => {
+    if (bState.playing) { const p = batchCurPos(); stopBatchPlay(false); bState.offset = p; drawBatchWave(p); }
+    else startBatchPlay(bState.offset);
+  });
+  $('bStopBtn').addEventListener('click', () => stopBatchPlay(true));
+  $('bClearBtn').addEventListener('click', () => { stopBatchPlay(true); bState.clips = []; $('bOutputArea').style.display = 'none'; $('bReprocessBtn').disabled = true; $('bStatus').className = 'status-bar'; });
+  $('bWaveWrap').addEventListener('click', (e) => {
+    const samples = bState.mode === 'raw' ? bState.stitchedRaw : bState.stitchedAfter;
+    if (!samples) return;
+    const r = $('bWaveCanvas').getBoundingClientRect();
+    const t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (samples.length / 48000);
+    if (bState.playing) startBatchPlay(t); else { bState.offset = t; drawBatchWave(t); }
+  });
+  $('bDownloadWavBtn').addEventListener('click', () => { if (bState.stitchedBlob) triggerDownload(bState.stitchedBlob, 'VoiceGraft_整轨成片_48kHz.wav'); });
+  $('bDownloadSrtBtn').addEventListener('click', () => {
+    rebuildSrtText();
+    triggerDownload(new Blob([bState.srtText], { type: 'text/plain;charset=utf-8' }), 'VoiceGraft_精准时间轴.srt');
+  });
+  $('bTogglePasteBtn').addEventListener('click', () => $('bPasteBox').classList.toggle('open'));
+  $('bClosePasteBtn').addEventListener('click', () => $('bPasteBox').classList.remove('open'));
+  $('bApplyPasteBtn').addEventListener('click', () => {
+    const lines = $('bPasteText').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    bState.clips.forEach((c, i) => { if (lines[i]) c.caption = lines[i]; });
+    rebuildSrtText(); renderClipRows(); $('bPasteBox').classList.remove('open');
+    bShowStatus(`已自动填入 ${Math.min(lines.length, bState.clips.length)} 句字幕文案，点上方「下载 .srt」即可导入剪映！`, 'ok');
   });
 
-  [el.sChest, el.sDebox, el.sDeharsh, el.sAir, el.sHead, el.sTail].forEach((s) => s.addEventListener('input', syncSliderLabels));
-  el.reprocessBtn.addEventListener('click', () => reprocessSelected());
-  el.btnModeRaw.addEventListener('click', () => setAuditionMode('raw'));
-  el.btnModeStudio.addEventListener('click', () => setAuditionMode('studio'));
-  el.playBtn.addEventListener('click', () => {
-    if (state.playing) {
-      const pos = currentPlayPos();
-      stopPlayback(false);
-      state.playOffset = pos;
-      drawWaveform(pos);
-    } else startPlayback(state.playOffset);
-  });
-  el.stopBtn.addEventListener('click', () => stopPlayback(true));
-  el.downloadBtn.addEventListener('click', () => downloadItem(getSelectedItem()));
-  el.downloadAllBtn.addEventListener('click', () => state.items.forEach((it, idx) => setTimeout(() => downloadItem(it), idx * 250)));
-
-  el.waveWrap.addEventListener('click', (e) => {
-    const item = getSelectedItem();
-    if (!item) return;
-    const rect = el.waveCanvas.getBoundingClientRect();
-    const targetSec = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * item.result.outDurationS;
-    if (state.playing) startPlayback(targetSec);
-    else { state.playOffset = targetSec; drawWaveform(targetSec); }
-  });
-
-  window.__voicegraftTestAPI = {
-    async loadDemoViaButton() {
-      await loadRealVoiceDemoIntoWorkbench();
-      const it = getSelectedItem();
-      return it ? {
-        fileName: it.fileName,
-        sr: it.result.sampleRate,
-        outDurationS: it.result.outDurationS,
-        peakDbfs: it.result.peakDbfs,
-        elapsedMs: it.result.elapsedMs,
-        wavBytes: it.result.wavBytes.length
-      } : null;
-    },
-    switchTab(tab) { switchWorkbenchTab(tab); }
+  /* ===================== TAB 2: 10-SECOND REFERENCE AUDIO QA INSPECTOR ===================== */
+  const qState = {
+    fileName: '',
+    rawSamples: null,
+    rawSr: 48000,
+    cleanSamples48k: null,
+    cleanBlob: null,
+    playNode: null,
+    recording: false,
+    recStream: null,
+    recProc: null,
+    recChunks: [],
+    recTimer: null,
+    recStartT: 0
   };
 
-  /* ===================== 3. Workbench Tabs & Plain-Language Grafting ===================== */
-  const tabBtnPolish = $('tabBtnPolish');
-  const tabBtnGraft = $('tabBtnGraft');
-  const panePolish = $('panePolish');
-  const paneGraft = $('paneGraft');
-
-  function switchWorkbenchTab(tab) {
-    const isPolish = tab === 'polish';
-    tabBtnPolish.classList.toggle('active', isPolish);
-    tabBtnPolish.setAttribute('aria-selected', String(isPolish));
-    tabBtnGraft.classList.toggle('active', !isPolish);
-    tabBtnGraft.setAttribute('aria-selected', String(!isPolish));
-    panePolish.classList.toggle('active', isPolish);
-    paneGraft.classList.toggle('active', !isPolish);
-  }
-  tabBtnPolish.addEventListener('click', () => switchWorkbenchTab('polish'));
-  tabBtnGraft.addEventListener('click', () => switchWorkbenchTab('graft'));
-
-  // Grafting state
-  const gState = {
-    myVoiceFile: null,
-    refFile: null,
-    style: 'energetic',
-    styleDemo: 'demos/demo2_graft_after.mp3',
-    serverOnline: false
-  };
-  const gMyVoiceInput = $('gMyVoiceInput');
-  const gMyVoicePick = $('gMyVoicePick');
-  const gMyVoiceName = $('gMyVoiceName');
-  const gRefInput = $('gRefInput');
-  const gRefPick = $('gRefPick');
-  const gRefName = $('gRefName');
-  const gStylePicks = $('gStylePicks');
-  const gPreviewStyleBtn = $('gPreviewStyleBtn');
-  const gScriptInput = $('gScriptInput');
-  const gStrength = $('gStrength');
-  const gStrengthText = $('gStrengthText');
-  const gRunBtn = $('gRunBtn');
-  const gCopyCmdBtn = $('gCopyCmdBtn');
-  const gResultBox = $('gResultBox');
-  const gServerUrl = $('gServerUrl');
-  const gServerKey = $('gServerKey');
-  const gPingBtn = $('gPingBtn');
-  const gPingMsg = $('gPingMsg');
-  const gBackendBadge = $('gBackendBadge');
-
-  gMyVoicePick.addEventListener('click', () => gMyVoiceInput.click());
-  gMyVoiceInput.addEventListener('change', (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (f) { gState.myVoiceFile = f; gMyVoiceName.textContent = `已选我的声音：${f.name}`; }
-  });
-  gRefPick.addEventListener('click', () => gRefInput.click());
-  gRefInput.addEventListener('change', (e) => {
-    const f = e.target.files && e.target.files[0];
-    if (f) { gState.refFile = f; gRefName.textContent = `已选自定义参考：${f.name}`; }
-  });
-
-  gStylePicks.addEventListener('click', (e) => {
-    const chip = e.target.closest('.style-chip');
-    if (!chip) return;
-    gState.style = chip.dataset.style;
-    gState.styleDemo = chip.dataset.demo;
-    gStylePicks.querySelectorAll('.style-chip').forEach((c) => c.classList.toggle('active', c === chip));
-  });
-
-  gPreviewStyleBtn.addEventListener('click', () => {
-    stopPlayback(false);
-    stopDemoPlayback();
-    demoPlayer.src = gState.styleDemo;
-    demoPlayer.play().catch(() => {});
-  });
-
-  function updateStrengthLabel() {
-    const v = parseFloat(gStrength.value);
-    if (v <= 0.45) gStrengthText.textContent = '轻度自然（更贴近原声平缓节奏）';
-    else if (v <= 0.58) gStrengthText.textContent = '刚刚好（推荐 · 既像本人又有起伏）';
-    else gStrengthText.textContent = '强感染力（解说重音与张力拉满）';
-  }
-  gStrength.addEventListener('input', updateStrengthLabel);
-  updateStrengthLabel();
-
-  function buildGraftCommand() {
-    const myFile = gState.myVoiceFile ? gState.myVoiceFile.name : 'my_voice_10s.wav';
-    const refFile = gState.refFile ? gState.refFile.name : `ref_${gState.style}.mp4`;
-    const alpha = parseFloat(gStrength.value).toFixed(2);
-    return `voicegraft run --mode prosody_graft --my-voice "${myFile}" --viral-media "${refFile}" --script examples/sample_script.json --emo-alpha ${alpha} --out-dir ./outputs/my_graft`;
+  function qShowStatus(msg, kind = 'info') {
+    const el = $('qStatus'); el.textContent = msg; el.className = `status-bar show ${kind}`;
   }
 
-  async function pingGraftServer(silent = false) {
-    const url = (gServerUrl.value || '').trim().replace(/\/+$/, '');
-    if (!url) return false;
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 2200);
-      const res = await fetch(`${url}/health`, { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (res.ok) {
-        gState.serverOnline = true;
-        gBackendBadge.textContent = '✅ 已连上本机显卡配音引擎，可直接合成';
-        gBackendBadge.style.color = 'var(--studio)';
-        if (!silent) gPingMsg.textContent = '连接成功！现在可以直接点击上方「一键合成嫁接声音」。';
-        return true;
+  function stopQaPlay() {
+    if (qState.playNode) { try { qState.playNode.stop(); } catch (_) {} qState.playNode = null; }
+  }
+
+  function playFloatBuffer(samples, sr) {
+    stopAllAudio();
+    const ctx = getCtx();
+    const buf = ctx.createBuffer(1, samples.length, sr);
+    buf.copyToChannel(samples, 0);
+    const src = ctx.createBufferSource();
+    src.buffer = buf; src.connect(ctx.destination);
+    qState.playNode = src;
+    src.onended = () => { if (qState.playNode === src) qState.playNode = null; };
+    src.start(0);
+  }
+
+  async function runReferenceAudit(audioBuffer, fileName) {
+    stopQaPlay();
+    const sr = audioBuffer.sampleRate;
+    const sig = toMono(audioBuffer);
+    const dur = sig.length / sr;
+
+    // 50ms RMS distribution -> SNR
+    const w = Math.max(1, Math.floor(0.050 * sr));
+    const nW = Math.max(1, Math.floor(sig.length / w));
+    const dbs = [];
+    for (let i = 0; i < nW; i++) {
+      let s = 0, base = i * w;
+      for (let k = 0; k < w; k++) { const v = sig[base + k]; s += v * v; }
+      dbs.push(20 * Math.log10(Math.sqrt(s / w) + 1e-8));
+    }
+    dbs.sort((a, b) => a - b);
+    const pct = (p) => dbs[Math.min(dbs.length - 1, Math.max(0, Math.floor(p * dbs.length)))];
+    const speechDb = pct(0.85), noiseDb = pct(0.10), snrDb = speechDb - noiseDb;
+
+    let clipCount = 0;
+    for (let i = 0; i < sig.length; i++) if (Math.abs(sig[i]) >= 0.985) clipCount++;
+
+    // Averaged 4096-pt FFT on active speech
+    const nfft = 4096, hop = 2048;
+    const psd = new Float64Array((nfft >> 1) + 1);
+    const actThresh = Math.pow(10, (speechDb - 18) / 20);
+    let cnt = 0;
+    for (let i = 0; i + nfft <= sig.length && cnt < 40; i += hop) {
+      const seg = sig.subarray(i, i + nfft);
+      let s = 0; for (let k = 0; k < nfft; k++) s += seg[k] * seg[k];
+      if (Math.sqrt(s / nfft) >= actThresh) {
+        const mag = fftRealMagSq(seg);
+        for (let k = 0; k < psd.length; k++) psd[k] += mag[k];
+        cnt++;
       }
-    } catch (_) {}
-    gState.serverOnline = false;
-    gBackendBadge.textContent = '纯网页模式（有显卡电脑可展开下方直连）';
-    gBackendBadge.style.color = 'var(--ink-soft)';
-    if (!silent) gPingMsg.textContent = '暂未检测到本机运行的配音服务（如尚未启动显卡后端，可先听页面顶部的真实嫁接对比）。';
-    return false;
+    }
+    if (cnt === 0) {
+      const pad = new Float32Array(nfft);
+      pad.set(sig.subarray(0, Math.min(nfft, sig.length)));
+      const mag = fftRealMagSq(pad);
+      for (let k = 0; k < psd.length; k++) psd[k] = mag[k];
+    }
+
+    const binHz = sr / nfft;
+    const bandSum = (lo, hi) => {
+      const k0 = Math.max(0, Math.floor(lo / binHz));
+      const k1 = Math.min(psd.length - 1, Math.ceil(hi / binHz));
+      let s = 0; for (let k = k0; k <= k1; k++) s += psd[k];
+      return s;
+    };
+    const midE = bandSum(300, 3000) + 1e-12;
+    const hiE = bandSum(7500, Math.min(16000, sr / 2 - 200)) + 1e-12;
+    const boxE = bandSum(200, 380) + 1e-12;
+    const subE = bandSum(15, 80) + 1e-12;
+
+    const hiDb = 10 * Math.log10(hiE / midE);
+    const boxDb = 10 * Math.log10(boxE / midE);
+    const subDb = 10 * Math.log10(subE / midE);
+
+    let score = 100;
+    const cards = [];
+
+    // 1. Noise
+    if (snrDb >= 32) {
+      cards.push({ st: 'pass', title: '1. 房间安静度（底噪）', tag: '🟢 非常安静', body: `环境非常干净（信噪比 ${snrDb.toFixed(0)} dB），没有明显空调或风扇沙沙声。` });
+    } else if (snrDb >= 24) {
+      score -= 12;
+      cards.push({ st: 'warn', title: '1. 房间安静度（底噪）', tag: '🟡 轻微环境声', body: `检测到轻微背景音（信噪比 ${snrDb.toFixed(0)} dB），关掉电脑风扇或空调重录会更纯净。` });
+    } else {
+      score -= 28;
+      cards.push({ st: 'fail', title: '1. 房间安静度（底噪）', tag: '🔴 底噪超标', body: `房间底噪偏重（信噪比仅 ${snrDb.toFixed(0)} dB），直接克隆会把沙沙底噪一起学进去！建议换安静房间重录。` });
+    }
+
+    // 2. High-freq / WeChat compression (calibrated for Web Audio MP3/WAV decoder)
+    if (hiDb >= -31.5) {
+      cards.push({ st: 'pass', title: '2. 高频细节（微信压缩检测）', tag: '🟢 高频完整', body: `人声泛音与齿音细节保留完整，没有发现被聊天软件二次压缩砍高频的痕迹。` });
+    } else if (hiDb >= -34.0) {
+      score -= 10;
+      cards.push({ st: 'warn', title: '2. 高频细节（微信压缩检测）', tag: '🟡 高频偏暗', body: `高频略暗（疑似手机轻度压缩或麦偏闷），尽量用手机自带录音机导出原文件。` });
+    } else {
+      score -= 26;
+      cards.push({ st: 'fail', title: '2. 高频细节（微信压缩检测）', tag: '🔴 疑似压缩残废音', body: `7.5kHz 以上高频缺失严重！典型微信转发/低码率压缩特征，喂给 AI 必出塑料客服味。` });
+    }
+
+    // 3. Plosive / clipping
+    if (clipCount > 10 || subDb > -20.0) {
+      score -= 22;
+      cards.push({ st: 'fail', title: '3. 喷麦与破音检查', tag: '🔴 喷麦/轰鸣明显', body: clipCount > 10 ? `检测到 ${clipCount} 处破音削波，请离麦克风远一拳重录。` : `80Hz 以下低频轰鸣/喷麦能量过高，请嘴角避开麦头 45° 或点下方一键洗净切低频。` });
+    } else if (subDb > -25.0) {
+      score -= 8;
+      cards.push({ st: 'warn', title: '3. 喷麦与破音检查', tag: '🟡 轻微低频喷麦', body: `偶有轻微呼气低频震动，点上方「导出黄金参考干声」会自动帮你切干净。` });
+    } else {
+      cards.push({ st: 'pass', title: '3. 喷麦与破音检查', tag: '🟢 干净无破音', body: `音量动态健康，无破音削波、无明显低频喷麦轰鸣。` });
+    }
+
+    // 4. Bedroom mud
+    if (boxDb <= -0.5) {
+      cards.push({ st: 'pass', title: '4. 卧室闷糊驻波检查', tag: '🟢 清透不发闷', body: `声音通透自然，没有“捂着棉被说话”的室内盒感，时长 ${dur.toFixed(1)} 秒${dur >= 6 && dur <= 15 ? '（刚好黄金范围）' : '（推荐 8–12 秒）'}。` });
+    } else if (boxDb <= 0.8) {
+      score -= 8;
+      cards.push({ st: 'warn', title: '4. 卧室闷糊驻波检查', tag: '🟡 略带室内闷感', body: `中低频略厚，点上方「导出黄金参考干声」帮你拉通透后再喂给模型效果更好。` });
+    } else {
+      score -= 20;
+      cards.push({ st: 'fail', title: '4. 卧室闷糊驻波检查', tag: '🔴 卧室闷糊过重', body: `200–380Hz 卧室共振明显，直接克隆容易一股憋闷感！点上方按钮一键洗净。` });
+    }
+
+    if (dur < 4.5 || dur > 22.0) score -= 8;
+    score = Math.max(10, Math.min(100, score));
+
+    // Also generate the cleaned 48kHz golden reference (0.35s clean lead-in/out padding!)
+    let clean = await resampleTo48k(audioBuffer, true, { debox: -3.0, deharsh: -0.8, air: 1.5 });
+    clean = trimEdgesWithGuard(clean, 48000, 60, 100);
+    clean = normalizeAndFade(clean, 48000, -16.0);
+    const pad = new Float32Array(Math.floor(0.35 * 48000));
+    const padded = new Float32Array(clean.length + pad.length * 2);
+    padded.set(clean, pad.length);
+
+    qState.fileName = fileName;
+    qState.rawSamples = sig;
+    qState.rawSr = sr;
+    qState.cleanSamples48k = padded;
+    qState.cleanBlob = new Blob([encodeWavPCM16(padded, 48000)], { type: 'audio/wav' });
+
+    const ring = $('qScoreRing');
+    const stClass = score >= 82 ? 'pass' : (score >= 60 ? 'warn' : 'fail');
+    ring.className = `score-ring ${stClass}`;
+    $('qScoreNum').textContent = String(score);
+    $('qVerdictTitle').textContent = score >= 82
+      ? `🎉 ${fileName} — 黄金级参考干声，放心喂给克隆模型！`
+      : (score >= 60 ? `⚠️ ${fileName} — 基本可用，建议先点按钮「导出黄金参考干声」` : `🚫 ${fileName} — 这段音频问题较多，直接克隆必翻车！`);
+    $('qVerdictSub').textContent = score >= 82
+      ? '四项指标健康，点下方按钮可直接导出带首尾 0.35 秒标准空白垫的 48kHz 黄金 WAV。'
+      : '请重点看下方标红项：如果是微信转发/空调太吵建议重录；如果只是闷糊或喷麦，点按钮一键洗净导出即可抢救。';
+
+    const grid = $('qCardsGrid');
+    grid.innerHTML = '';
+    for (const c of cards) {
+      const div = document.createElement('div');
+      div.className = `qa-item ${c.st}`;
+      div.innerHTML = `<div class="qa-item-head"><span>${c.title}</span><span class="qa-tag ${c.st}">${c.tag}</span></div><div class="qa-item-body">${c.body}</div>`;
+      grid.appendChild(div);
+    }
+
+    drawSpectrum(psd, sr);
+    $('qReport').classList.add('visible');
+    qShowStatus(`体检完成（综合 ${score} 分），可以试听对比原录音与洗净黄金版。`, score >= 80 ? 'ok' : 'info');
+    return { fileName, score, snrDb: Number(snrDb.toFixed(1)), hiDb: Number(hiDb.toFixed(1)), subDb: Number(subDb.toFixed(1)), boxDb: Number(boxDb.toFixed(1)) };
   }
-  gPingBtn.addEventListener('click', () => pingGraftServer(false));
 
-  gCopyCmdBtn.addEventListener('click', async () => {
-    const cmd = buildGraftCommand();
+  function drawSpectrum(psd, sr) {
+    const canvas = $('qSpecCanvas'), c2d = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    c2d.fillStyle = '#1d2126'; c2d.fillRect(0, 0, W, H);
+    const nBins = psd.length, binHz = sr / ((nBins - 1) * 2);
+    const bars = 64, minF = 30, maxF = Math.min(16000, sr / 2 - 200);
+    const vals = [];
+    let maxDb = -120;
+    for (let b = 0; b < bars; b++) {
+      const f0 = minF * Math.pow(maxF / minF, b / bars);
+      const f1 = minF * Math.pow(maxF / minF, (b + 1) / bars);
+      const k0 = Math.max(0, Math.floor(f0 / binHz)), k1 = Math.min(nBins - 1, Math.max(k0, Math.ceil(f1 / binHz)));
+      let s = 0; for (let k = k0; k <= k1; k++) s += psd[k];
+      const db = 10 * Math.log10(s / (k1 - k0 + 1) + 1e-12);
+      vals.push({ f: (f0 + f1) / 2, db });
+      if (db > maxDb) maxDb = db;
+    }
+    const bw = W / bars;
+    vals.forEach(({ f, db }, idx) => {
+      const norm = Math.max(0.05, Math.min(1, (db - (maxDb - 55)) / 55));
+      const bh = norm * (H - 14);
+      let col = '#3be0a6';
+      if (f < 85) col = '#f08f8b';
+      else if (f >= 200 && f <= 380) col = '#f0b857';
+      else if (f >= 7500) col = '#6ec6ff';
+      c2d.fillStyle = col;
+      c2d.fillRect(idx * bw + 1.5, H - bh - 4, Math.max(2, bw - 3), bh);
+    });
+  }
+
+  async function auditUrl(url, label) {
+    qShowStatus(`正在载入真实样本「${label}」执行声学体检...`, 'info');
     try {
-      await navigator.clipboard.writeText(cmd);
-      gCopyCmdBtn.textContent = '✅ 已复制运行命令';
-      setTimeout(() => { gCopyCmdBtn.textContent = '📋 复制本机一键运行命令'; }, 2200);
-    } catch (_) {
-      gResultBox.classList.add('visible');
-      gResultBox.innerHTML = `<div style="font-size:13px;font-weight:800;">复制下方命令到你的电脑终端运行：</div><div class="cmd-box">${escapeHtml(cmd)}</div>`;
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const buf = await getCtx().decodeAudioData((await r.arrayBuffer()).slice(0));
+      return await runReferenceAudit(buf, label);
+    } catch (e) {
+      qShowStatus('离线单文件模式请直接点「现场录 10 秒」或拖入你自己的本地录音！', 'info');
+      return null;
     }
-  });
+  }
 
-  gRunBtn.addEventListener('click', async () => {
-    const text = (gScriptInput.value || '').trim();
-    if (!text) {
-      gResultBox.classList.add('visible');
-      gResultBox.innerHTML = `<div style="color:var(--danger);font-weight:700;font-size:13px;">请先在上面输入你想合成的台词。</div>`;
-      return;
-    }
-
-    const online = await pingGraftServer(true);
-    if (!online) {
-      const cmd = buildGraftCommand();
-      gResultBox.classList.add('visible');
-      gResultBox.innerHTML = `
-        <div style="font-size:14px;font-weight:900;color:var(--ink);margin-bottom:5px;">音色嫁接需要电脑显卡跑开源语音模型（纯网页没有显卡算力）</div>
-        <div style="font-size:13px;color:var(--ink-soft);margin-bottom:10px;">
-          你可以先点下方按钮直接试听你刚选好的<strong>真实本人嫁接效果</strong>；如果你自己的电脑有显卡，按开源仓库说明启动后，在下方折叠区点「测试连接」就能直接在这里一键生成！
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <button type="button" class="btn btn-studio btn-sm" id="gPlayRealSampleBtn">▶ 马上听这个气场的真实嫁接音频</button>
-          <button type="button" class="btn btn-secondary btn-sm" id="gJumpPolishBtn">去「3 秒洗音台」洗已有配音 →</button>
-        </div>
-        <div style="font-size:12px;color:var(--ink-soft);">有显卡用户可直接运行（已按你上面的选择填好参数）：</div>
-        <div class="cmd-box">${escapeHtml(cmd)}</div>
-      `;
-      $('gPlayRealSampleBtn').onclick = () => {
-        stopPlayback(false);
-        stopDemoPlayback();
-        demoPlayer.src = gState.styleDemo;
-        demoPlayer.play().catch(() => {});
-      };
-      $('gJumpPolishBtn').onclick = () => switchWorkbenchTab('polish');
-      return;
-    }
-
-    // Real local GPU server connected: execute 2-stage grafting (IndexTTS-2 seed -> Qwen3-TTS script)
-    if (!gState.myVoiceFile) {
-      gResultBox.classList.add('visible');
-      gResultBox.innerHTML = `<div style="color:var(--danger);font-weight:700;font-size:13px;">已连上本机引擎！请先在「第 1 步」选择你的 10 秒干声文件。</div>`;
-      return;
-    }
-    gRunBtn.disabled = true;
-    gResultBox.classList.add('visible');
-    gResultBox.innerHTML = `<div style="font-size:13px;font-weight:700;color:var(--accent);">正在本机显卡合成（1/2 生成本人嫁接种子 → 2/2 合成台词）...</div>`;
+  async function startLiveRecord() {
+    if (qState.recording) return;
+    stopAllAudio();
     try {
-      const baseUrl = gServerUrl.value.trim().replace(/\/+$/, '');
-      const headers = {};
-      if (gServerKey.value.trim()) headers['Authorization'] = `Bearer ${gServerKey.value.trim()}`;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      const ctx = getCtx();
+      const src = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(4096, 1, 1);
+      qState.recStream = stream; qState.recProc = proc; qState.recChunks = [];
+      qState.recording = true; qState.recStartT = performance.now();
+      $('qRecBar').classList.add('active');
+      $('qRecBtn').disabled = true;
 
-      let refBlob = gState.refFile;
-      if (!refBlob) {
-        const r = await fetch(gState.styleDemo);
-        refBlob = await r.blob();
-      }
-      const anchorText = '大家好，今天咱们不绕弯子，直接上干货，用最实在的对比让你一听就懂！';
-      const fd1 = new FormData();
-      fd1.append('text', anchorText);
-      fd1.append('emo_alpha', parseFloat(gStrength.value).toFixed(2));
-      fd1.append('seed', '1');
-      fd1.append('spk_audio', gState.myVoiceFile, gState.myVoiceFile.name);
-      fd1.append('emo_audio', refBlob, gState.refFile ? gState.refFile.name : 'style_ref.mp3');
-
-      const r1 = await fetch(`${baseUrl}/indextts2/tts`, { method: 'POST', headers, body: fd1 });
-      if (!r1.ok) throw new Error(`嫁接种子接口返回 ${r1.status}`);
-      const seedBlob = await r1.blob();
-
-      const fd2 = new FormData();
-      fd2.append('text', text);
-      fd2.append('prompt_text', anchorText);
-      fd2.append('seed', '1');
-      fd2.append('ref_audio', seedBlob, 'graft_seed.wav');
-
-      const r2 = await fetch(`${baseUrl}/qwen3tts/tts`, { method: 'POST', headers, body: fd2 });
-      if (!r2.ok) throw new Error(`台词合成接口返回 ${r2.status}`);
-      const outArr = await r2.arrayBuffer();
-      const outBlob = new Blob([outArr], { type: 'audio/wav' });
-      const outUrl = URL.createObjectURL(outBlob);
-
-      gResultBox.innerHTML = `
-        <div style="font-size:14px;font-weight:900;color:var(--studio);margin-bottom:8px;">✅ 嫁接合成完成！（100% 保留本人音色）</div>
-        <audio controls src="${outUrl}" style="width:100%;margin-bottom:9px;"></audio>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <a class="btn btn-accent btn-sm" href="${outUrl}" download="本人音色_嫁接合成.wav" style="text-decoration:none;">⬇ 下载合成 WAV</a>
-          <button type="button" class="btn btn-studio btn-sm" id="gSendToPolishBtn">✨ 一键送进「3 秒洗音台」精修棚录感</button>
-        </div>
-      `;
-      $('gSendToPolishBtn').onclick = async () => {
-        switchWorkbenchTab('polish');
-        await processArrayBuffer(outArr, '本人音色_嫁接合成.wav');
-        showStatus('已把刚刚嫁接合成的声音送入洗音台并完成 48kHz 棚录精修！', 'ok');
+      proc.onaudioprocess = (ev) => {
+        if (!qState.recording) return;
+        const ch = ev.inputBuffer.getChannelData(0);
+        qState.recChunks.push(new Float32Array(ch));
+        let s = 0; for (let i = 0; i < ch.length; i++) s += ch[i] * ch[i];
+        const vu = Math.min(100, Math.sqrt(s / ch.length) * 320);
+        $('qVuFill').style.width = `${vu.toFixed(0)}%`;
       };
+      src.connect(proc); proc.connect(ctx.destination);
+
+      qState.recTimer = setInterval(() => {
+        const elapsed = (performance.now() - qState.recStartT) / 1000;
+        $('qRecTimer').textContent = `● 正在录音 ${elapsed.toFixed(1)} / 10.0 秒（用跟朋友聊天的自然语气读下面这句话）`;
+        if (elapsed >= 10.0) stopLiveRecord();
+      }, 100);
     } catch (err) {
-      gResultBox.innerHTML = `<div style="color:var(--danger);font-size:13px;font-weight:700;">本机服务合成未完成：${escapeHtml(err.message || err)}（请检查本机模型服务是否已挂载真实模型权重）。</div>`;
-    } finally {
-      gRunBtn.disabled = false;
+      qShowStatus('未能开启麦克风（可能未授权或当前环境无麦克风），你可以直接拖入手机录好的语音文件体检！', 'err');
     }
+  }
+
+  async function stopLiveRecord() {
+    if (!qState.recording) return;
+    qState.recording = false;
+    clearInterval(qState.recTimer);
+    if (qState.recProc) { try { qState.recProc.disconnect(); } catch (_) {} }
+    if (qState.recStream) qState.recStream.getTracks().forEach((t) => t.stop());
+    $('qRecBar').classList.remove('active');
+    $('qRecBtn').disabled = false;
+
+    const total = qState.recChunks.reduce((a, b) => a + b.length, 0);
+    if (total < 4000) { qShowStatus('录音太短，请至少录 3 秒以上再体检。', 'err'); return; }
+    const pcm = new Float32Array(total);
+    let off = 0; for (const c of qState.recChunks) { pcm.set(c, off); off += c.length; }
+    const ctx = getCtx();
+    const buf = ctx.createBuffer(1, pcm.length, ctx.sampleRate);
+    buf.copyToChannel(pcm, 0);
+    await runReferenceAudit(buf, '麦克风现场录音_10s.wav');
+  }
+
+  $('qRecBtn').addEventListener('click', (e) => { e.stopPropagation(); startLiveRecord(); });
+  $('qRecStopBtn').addEventListener('click', () => stopLiveRecord());
+  $('qPickBtn').addEventListener('click', (e) => { e.stopPropagation(); $('qFileInput').click(); });
+  $('qTestDirtyBtn').addEventListener('click', (e) => { e.stopPropagation(); auditUrl('demos/demo_ref_wechat.mp3', '真实微信压缩脏录音.mp3'); });
+  $('qTestCleanBtn').addEventListener('click', (e) => { e.stopPropagation(); auditUrl('demos/demo_ref_clean.mp3', '真实48kHz无损黄金干声.mp3'); });
+  $('qDropzone').addEventListener('click', () => $('qFileInput').click());
+  $('qFileInput').addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const buf = await getCtx().decodeAudioData((await f.arrayBuffer()).slice(0));
+      await runReferenceAudit(buf, f.name);
+    } catch (_) { qShowStatus(`「${f.name}」无法解码，请换 WAV/MP3/M4A 文件。`, 'err'); }
+  });
+  ['dragenter','dragover'].forEach((ev) => $('qDropzone').addEventListener(ev, (e) => { e.preventDefault(); $('qDropzone').classList.add('dragover'); }));
+  ['dragleave','drop'].forEach((ev) => $('qDropzone').addEventListener(ev, (e) => { e.preventDefault(); $('qDropzone').classList.remove('dragover'); }));
+  $('qDropzone').addEventListener('drop', async (e) => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    const buf = await getCtx().decodeAudioData((await f.arrayBuffer()).slice(0));
+    await runReferenceAudit(buf, f.name);
+  });
+  $('qPlayRawBtn').addEventListener('click', () => { if (qState.rawSamples) playFloatBuffer(qState.rawSamples, qState.rawSr); });
+  $('qPlayCleanBtn').addEventListener('click', () => { if (qState.cleanSamples48k) playFloatBuffer(qState.cleanSamples48k, 48000); });
+  $('qExportBtn').addEventListener('click', () => { if (qState.cleanBlob) triggerDownload(qState.cleanBlob, '黄金参考干声_48kHz_含首尾静音垫.wav'); });
+
+  /* ===================== TAB 3: REAL DEMO WALL PLAYER ===================== */
+  const demoAudio = new Audio();
+  let actDemoBtn = null, actDemoCard = null;
+  function resetDemoUI() {
+    document.querySelectorAll('.track-btn').forEach((b) => { b.classList.remove('playing'); const ic = b.querySelector('.t-icon'); if (ic) ic.textContent = '▶'; });
+    document.querySelectorAll('.demo-card').forEach((c) => {
+      const f = c.querySelector('.prog-fill'), t = c.querySelector('.prog-txt');
+      if (f) f.style.width = '0%'; if (t) t.textContent = '点击试听';
+    });
+    actDemoBtn = null; actDemoCard = null;
+  }
+  function stopDemoPlay() { demoAudio.pause(); demoAudio.currentTime = 0; resetDemoUI(); }
+  demoAudio.addEventListener('timeupdate', () => {
+    if (!actDemoCard) return;
+    const d = demoAudio.duration || 0, c = demoAudio.currentTime || 0;
+    const f = actDemoCard.querySelector('.prog-fill'), t = actDemoCard.querySelector('.prog-txt');
+    if (f) { f.style.width = `${d > 0 ? Math.min(100, (c / d) * 100) : 0}%`; f.classList.toggle('before-color', actDemoBtn && actDemoBtn.classList.contains('is-before')); }
+    if (t && d > 0) t.textContent = `${c.toFixed(1)}s / ${d.toFixed(1)}s`;
+  });
+  demoAudio.addEventListener('ended', resetDemoUI);
+  $('demoGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.track-btn'); if (!btn) return;
+    const card = btn.closest('.demo-card');
+    stopBatchPlay(false); stopQaPlay();
+    if (actDemoBtn === btn && !demoAudio.paused) { stopDemoPlay(); return; }
+    const keepT = (actDemoCard === card && !demoAudio.paused && btn.dataset.sync === 'true') ? demoAudio.currentTime : 0;
+    resetDemoUI(); actDemoBtn = btn; actDemoCard = card;
+    btn.classList.add('playing'); btn.querySelector('.t-icon').textContent = '❚❚';
+    demoAudio.src = btn.dataset.src;
+    demoAudio.onloadedmetadata = () => {
+      if (keepT > 0 && keepT < demoAudio.duration - 0.15) demoAudio.currentTime = keepT;
+      demoAudio.play().catch(() => {});
+    };
   });
 
-  syncSliderLabels();
+  window.__voicegraftV1Test = {
+    switchTab: switchMainTab,
+    runBatchDemo: loadRealBatchDemo,
+    runAuditDirty: () => auditUrl('demos/demo_ref_wechat.mp3', '真实微信压缩脏录音.mp3'),
+    runAuditClean: () => auditUrl('demos/demo_ref_clean.mp3', '真实48kHz无损黄金干声.mp3'),
+    getSrt: () => bState.srtText
+  };
 })();
 </script>
 </body>

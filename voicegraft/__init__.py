@@ -12,10 +12,16 @@ A 4-stage speech synthesis & voice grafting framework combining:
 from .separator import DemucsStemSeparator, slice_at_clean_pause
 from .graft import ProsodyGrafter, DEFAULT_ANCHOR_PROMPT
 from .synthesizer import CascadedSynthesizer
-from .mastering import BroadcastMasteringChain, mix_vocal_with_bgm
+from .mastering import (
+    BroadcastMasteringChain,
+    analyze_reference_audio,
+    batch_polish_and_stitch_srt,
+    compress_internal_pauses,
+    mix_vocal_with_bgm,
+)
 from .pipeline import VoiceGraftPipeline, GraftMode
 
-__version__ = "0.3.0"
+__version__ = "1.0.0"
 __all__ = [
     "DemucsStemSeparator",
     "slice_at_clean_pause",
@@ -23,6 +29,9 @@ __all__ = [
     "DEFAULT_ANCHOR_PROMPT",
     "CascadedSynthesizer",
     "BroadcastMasteringChain",
+    "analyze_reference_audio",
+    "batch_polish_and_stitch_srt",
+    "compress_internal_pauses",
     "mix_vocal_with_bgm",
     "VoiceGraftPipeline",
     "GraftMode",
