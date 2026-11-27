@@ -26,7 +26,7 @@ def health():
 @app.post("/indextts2/tts")
 async def indextts2_tts(
     text: str = Form(..., description="Anchor text to synthesize"),
-    emo_alpha: float = Form(0.85, description="Emotion/prosody injection weight (0.0 ~ 1.0)"),
+    emo_alpha: float = Form(0.55, description="Emotion/prosody injection weight (recommended 0.50 ~ 0.55)"),
     seed: int = Form(1, description="Random seed"),
     spk_audio: UploadFile = File(..., description="Creator's own dry voice WAV (timbre source)"),
     emo_audio: UploadFile = File(..., description="Demucs-purified viral vocal WAV (prosody source)"),

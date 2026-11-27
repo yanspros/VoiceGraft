@@ -6,11 +6,11 @@ Unifies the two validated High-Humanization Voice Grafting modes:
 
 - `GraftMode.PROSODY_GRAFT` (方案 B — 本人音色嫁接爆款语气):
   1. Demucs (`htdemucs`) extracts a 100% pure vocal stem from the target viral video.
-  2. `IndexTTS-2` (`spk_audio = my_voice`, `emo_audio = viral_pure_vocal`, `emo_alpha = 0.85`)
+  2. `IndexTTS-2` (`spk_audio = my_voice`, `emo_audio = pitch_matched_ref`, `emo_alpha = 0.55`)
      synthesizes a 7s Zero-Trap Anchor Seed (`_cascade_ref.wav`).
   3. `Qwen3-TTS-1.7B` clones `_cascade_ref.wav` to synthesize all script lines with
-     100% of the creator's own timbre + the viral narrator's punchy prosody + flawless Chinese pronunciation.
-  4. `BroadcastMasteringChain` applies EQ, compression, and 55ms/95ms envelope padding.
+     100% of the creator's own timbre + natural prosody + flawless Chinese pronunciation.
+  4. `BroadcastMasteringChain` applies pure-math studio condenser EQ/FIR and 55ms/95ms envelope padding.
 
 - `GraftMode.DIRECT_CLONE` (方案 C — 爆款纯净干声直克):
   1. Demucs (`htdemucs`) extracts a 100% pure vocal stem from the target viral video
@@ -55,7 +55,7 @@ class VoiceGraftPipeline:
         viral_prompt_text: Optional[str] = None,
         slice_start_s: float = 0.4,
         slice_end_s: float = 8.8,
-        emo_alpha: float = 0.85,
+        emo_alpha: float = 0.55,
         anchor_text: str = DEFAULT_ANCHOR_PROMPT,
     ) -> Tuple[Path, str]:
         """

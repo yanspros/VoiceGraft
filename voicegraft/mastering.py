@@ -7,13 +7,15 @@ Why standard FFmpeg `silenceremove` ruins TTS narration:
   (e.g., `b`, `p`, `s`, `sh` in Chinese words like "不看") and chops trailing modal
   particles (e.g., "了", "呢"), creating unnatural clicks and abrupt cutoffs.
 
-How `BroadcastMasteringChain` fixes this:
-1. Broadcast EQ & Dynamics:
-   - `highpass=f=85`: Cleans sub-bass plosive rumble.
-   - `equalizer=f=220:t=q:w=1.5:g=-1.8`: Removes boxy low-mid muddiness.
-   - `equalizer=f=3400:t=q:w=1.3:g=2.2`: Smooth presence boost without harsh sibilance.
-   - `treble=g=1.0:f=6800`: Adds studio condenser air.
-   - `acompressor=threshold=-20dB:ratio=2.2:attack=10:release=120:makeup=1.8`: Gentle broadcast leveling.
+How `BroadcastMasteringChain` fixes this (Pure-Math Studio Condenser Curve, 0 External Voiceprints):
+1. Pure-Math Studio Condenser EQ & Dynamics (`profile="studio_condenser"` or `"studio_fir"`):
+   - `highpass=f=85`: Cleans sub-bass plosive & room rumble.
+   - `equalizer=f=130:t=q:w=1.2:g=1.2`: Restores warm chest fundamentals.
+   - `equalizer=f=300:t=q:w=1.5:g=-3.0`: Removes 250–350Hz boxy bedroom resonance ("muffled blanket").
+   - `equalizer=f=3300:t=q:w=1.4:g=-0.8`: Gentle de-harshing in the 3.2–3.4kHz ear-sensitive zone (never boost +2dB here!).
+   - `treble=g=1.5:f=9500`: Restores studio condenser air without metallic sibilance.
+   - Optional `studio_fir` mode: Pure-math linear-phase FIR (`scipy.signal.firwin2`) target studio condenser curve (zero phase smear, zero third-party vocal samples).
+   - `acompressor=threshold=-20dB:ratio=2.0:attack=12:release=140:makeup=1.5`: Gentle broadcast leveling.
 2. Safe 10ms RMS Envelope Boundary Guard:
    - Detects active speech boundaries at `-51 dBFS` (`rms > 0.0028`).
    - Preserves a mandatory **55ms consonant head guard** and **95ms vowel tail decay guard**,
@@ -27,24 +29,65 @@ from typing import Optional
 
 import numpy as np
 import soundfile as sf
-from scipy.signal import resample_poly
+from scipy.signal import firwin2, oaconvolve, resample_poly
+
+
+def _resolve_ffmpeg() -> Optional[str]:
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def apply_linear_phase_condenser_fir(sig: np.ndarray, sr: int, numtaps: int = 513) -> np.ndarray:
+    """
+    Pure-math linear-phase FIR response modeled on a classic large-diaphragm studio condenser curve.
+    100% mathematical frequency shaping — uses zero third-party vocal recordings.
+    """
+    nyq = sr / 2.0
+    # Anchor points (Hz -> dB): sub cut, chest warmth, 300Hz bedroom de-box, gentle 3.3kHz dip, 9.5kHz air shelf
+    pts_hz = [0.0, 55.0, 85.0, 130.0, 220.0, 300.0, 500.0, 1800.0, 3300.0, 5500.0, 9500.0, 14500.0, nyq]
+    pts_db = [-24.0, -8.0, -0.8, +1.2, -0.5, -3.0, -0.4, 0.0, -0.8, +0.3, +1.5, +1.0, 0.0]
+    freqs = [min(1.0, max(0.0, f / nyq)) for f in pts_hz]
+    # Ensure strictly non-decreasing normalized frequencies ending at 1.0
+    clean_f, clean_g = [], []
+    for f, db in zip(freqs, pts_db):
+        if clean_f and f <= clean_f[-1]:
+            continue
+        clean_f.append(f)
+        clean_g.append(10.0 ** (db / 20.0))
+    if clean_f[-1] < 1.0:
+        clean_f.append(1.0)
+        clean_g.append(1.0)
+    taps = firwin2(numtaps, clean_f, clean_g).astype(np.float32)
+    return oaconvolve(sig.astype(np.float32), taps, mode="same").astype(np.float32)
 
 
 class BroadcastMasteringChain:
-    """Broadcast-grade vocal enhancement and non-destructive silence boundary trimmer."""
+    """Pure-CPU studio condenser vocal polisher and non-destructive silence boundary trimmer."""
 
     def __init__(
         self,
-        atempo: float = 1.03,
+        atempo: float = 1.0,
         sample_rate: int = 48000,
         head_guard_s: float = 0.055,
         tail_guard_s: float = 0.095,
+        profile: str = "studio_condenser",
+        target_lufs: Optional[float] = -15.0,
+        rms_threshold: float = 0.0028,
     ):
         self.atempo = atempo
         self.sample_rate = sample_rate
         self.head_guard_s = head_guard_s
         self.tail_guard_s = tail_guard_s
-        self.ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+        self.profile = profile
+        self.target_lufs = target_lufs
+        self.rms_threshold = rms_threshold
+        self.ffmpeg = _resolve_ffmpeg()
 
     def process_file(self, raw_wav: Path | str, out_wav: Path | str) -> Path:
         raw_wav = Path(raw_wav)
@@ -55,41 +98,66 @@ class BroadcastMasteringChain:
         af_parts = []
         if abs(self.atempo - 1.0) > 0.005:
             af_parts.append(f"atempo={self.atempo:.3f}")
-        af_parts.extend([
-            "highpass=f=85",
-            "equalizer=f=220:t=q:w=1.5:g=-1.8",
-            "equalizer=f=3400:t=q:w=1.3:g=2.2",
-            "treble=g=1.0:f=6800",
-            "acompressor=threshold=-20dB:ratio=2.2:attack=10:release=120:makeup=1.8",
-        ])
+        if self.profile == "studio_condenser":
+            af_parts.extend([
+                "highpass=f=85",
+                "equalizer=f=130:t=q:w=1.2:g=1.2",
+                "equalizer=f=300:t=q:w=1.5:g=-3.0",
+                "equalizer=f=3300:t=q:w=1.4:g=-0.8",
+                "treble=g=1.5:f=9500",
+                "acompressor=threshold=-20dB:ratio=2.0:attack=12:release=140:makeup=1.5",
+            ])
+        elif self.profile == "studio_fir":
+            # Linear-phase FIR shaping applied in Python below; gentle leveling only in FFmpeg
+            af_parts.append("acompressor=threshold=-20dB:ratio=2.0:attack=12:release=140:makeup=1.5")
+        else:
+            af_parts.append("highpass=f=85")
         af = ",".join(af_parts)
 
-        subprocess.run(
-            [
-                self.ffmpeg, "-y", "-v", "error",
-                "-i", str(raw_wav),
-                "-af", af,
-                "-ar", str(self.sample_rate),
-                "-ac", "1",
-                str(tmp_wav),
-            ],
-            check=True,
-        )
-
-        with wave.open(str(tmp_wav), "rb") as w:
-            sig = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768.0
-        tmp_wav.unlink(missing_ok=True)
-
         sr = self.sample_rate
+        if self.ffmpeg:
+            subprocess.run(
+                [
+                    self.ffmpeg, "-y", "-v", "error",
+                    "-i", str(raw_wav),
+                    "-af", af,
+                    "-ar", str(sr),
+                    "-ac", "1",
+                    str(tmp_wav),
+                ],
+                check=True,
+            )
+            with wave.open(str(tmp_wav), "rb") as w:
+                sig = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768.0
+            tmp_wav.unlink(missing_ok=True)
+            if self.profile == "studio_fir":
+                sig = apply_linear_phase_condenser_fir(sig, sr)
+        else:
+            # Pure-Python fallback when ffmpeg is absent (supports WAV/FLAC via soundfile)
+            sig, in_sr = sf.read(str(raw_wav), dtype="float32")
+            if sig.ndim > 1:
+                sig = np.mean(sig, axis=1).astype(np.float32)
+            if in_sr != sr:
+                sig = resample_poly(sig, sr, in_sr).astype(np.float32)
+            if self.profile in ("studio_condenser", "studio_fir"):
+                sig = apply_linear_phase_condenser_fir(sig, sr)
+
         win = int(0.010 * sr)
         n_win = max(1, len(sig) // win)
         rms = np.array([float(np.sqrt(np.mean(sig[i * win : (i + 1) * win] ** 2))) for i in range(n_win)])
-        active_idx = np.where(rms > 0.0028)[0]
+        active_idx = np.where(rms > self.rms_threshold)[0]
 
         if len(active_idx) > 0:
             i_start = max(0, int(active_idx[0] * win - self.head_guard_s * sr))
             i_end = min(len(sig), int((active_idx[-1] + 1) * win + self.tail_guard_s * sr))
             sig = sig[i_start:i_end]
+
+        # Loudness normalization toward target_lufs (active-speech RMS proxy + -1.5 dBFS peak ceiling)
+        if self.target_lufs is not None and len(sig) > 0:
+            active_rms = float(np.sqrt(np.mean(sig ** 2))) + 1e-8
+            target_rms = 10.0 ** ((self.target_lufs - 1.5) / 20.0)
+            gain = min(target_rms / active_rms, 0.84 / (float(np.max(np.abs(sig))) + 1e-8))
+            sig = sig * float(gain)
 
         fade_in = min(len(sig) // 6, int(0.022 * sr))
         fade_out = min(len(sig) // 5, int(0.040 * sr))

@@ -12,7 +12,7 @@ Core Insight:
 - Solution (Prosody-Grafted Seed Generation):
   We use `IndexTTS-2` ONLY to synthesize a 7-second **Zero-Trap Anchor Prompt**
   (containing Chinese characters only, zero Arabic numbers or polyphone traps)
-  by grafting the viral narrator's Demucs-purified vocal (`emo_audio`, `emo_alpha=0.85`)
+  by grafting a pitch-matched (within ±3 semitones) prosody reference (`emo_audio`, recommended `emo_alpha=0.50–0.55` to prevent vocal strain)
   onto the creator's own voice (`spk_audio`).
   The resulting `_cascade_ref.wav` serves as a super-charged reference prompt for
   `Qwen3-TTS-1.7B` in Stage 3!
@@ -59,7 +59,7 @@ class ProsodyGrafter:
         emo_audio_path: Path | str,
         out_seed_wav: Path | str,
         anchor_text: str = DEFAULT_ANCHOR_PROMPT,
-        emo_alpha: float = 0.85,
+        emo_alpha: float = 0.55,
         seed: int = 1,
         max_retries: int = 4,
     ) -> Tuple[Path, str]:

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voicegraft"
-version = "0.1.0"
-description = "High-Humanization Voice Grafting Pipeline: Neural Stem Purification (Demucs) + Cross-Speaker Prosody Injection (IndexTTS-2) + Cascaded LLM Zero-Shot TTS (Qwen3-TTS)"
+version = "0.2.0"
+description = "Zero-GPU 3-Second Studio Vocal Polisher & High-Humanization Voice Grafting Pipeline"
 readme = "README.md"
 license = {text = "Apache-2.0"}
 authors = [
@@ -17,6 +17,12 @@ dependencies = [
     "scipy>=1.10.0",
     "soundfile>=0.12.1",
     "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+full = [
+    "torch>=2.1.0",
+    "torchaudio>=2.1.0",
     "demucs>=4.0.1",
 ]
 

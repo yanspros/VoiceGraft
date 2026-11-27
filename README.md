@@ -1,11 +1,41 @@
 # VoiceGraft 🎙️🧬
 
-**高拟人化声音嫁接与跨说话人韵律迁移流水线**  
-*High-Humanization Voice Grafting Pipeline: Neural Stem Purification (`Demucs`) + Cross-Speaker Prosody Injection (`IndexTTS-2`) + Cascaded LLM Zero-Shot TTS (`Qwen3-TTS-1.7B`) + Broadcast Mastering*
+**零显卡 3 秒 AI 配音棚录洗音工具 & 跨说话人韵律嫁接工程流水线**  
+*Zero-GPU Studio Condenser Vocal Polisher (`voicegraft polish`) + Neural Stem Purification (`Demucs`) + Pitch-Matched Prosody Injection (`IndexTTS-2`, `emo_alpha=0.55`) + Cascaded Zero-Shot TTS (`Qwen3-TTS-1.7B`)*
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Online Zero-Install](https://img.shields.io/badge/Web_App-零安装在线洗音台-C8521A.svg)](https://yanspros.github.io/VoiceGraft/)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](https://www.python.org/)
-[![Models](https://img.shields.io/badge/Backbone-htdemucs%20%7C%20IndexTTS--2%20%7C%20Qwen3--TTS--1.7B-F59E0B.svg)]()
+[![Zero-GPU Polish](https://img.shields.io/badge/Zero--GPU-3s%20Studio%20Polish-10B981.svg)]()
+
+---
+
+## ⚡ 0. 普通创作者最快上手（零安装 / 零 Python / 零显卡 / 100% 本地离线）
+
+**不需要 NVIDIA 显卡、不需要装 Python、不需要下几十 G 大模型、音频绝不上传服务器！** 无论你的配音来自 **剪映、豆包、VoxCPM2、Qwen3-TTS、IndexTTS-2 还是 Fish Speech**，以下三种方式任选其一，3 秒洗去“塑料客服味”：
+
+- **方式 ① 浏览器直接打开（最省事，Win / Mac / 手机通用）**：👉 **[https://yanspros.github.io/VoiceGraft/](https://yanspros.github.io/VoiceGraft/)**（拖入 `.wav/.mp3/.m4a` → 实时切换 **洗前 vs 4刀棚录** 无缝对比试听 → 一键导出 48kHz WAV）
+- **方式 ② 断网也能用的 30KB 单文件离线版**：前往 **[Releases 最新版](https://github.com/yanspros/VoiceGraft/releases/latest)** 下载 `VoiceGraft_零安装双击即用.html`（双击即开，含剪映 10 段滑块高清抄作业图）
+- **方式 ③ 命令行 / 批量脚本党（纯 CPU）**：
+
+```bash
+git clone https://github.com/yanspros/VoiceGraft.git
+cd VoiceGraft
+pip install -e .
+
+# 方式 A：标准 4 段纯数学大振膜电容麦平滑 EQ + 55ms/95ms 防吞字保护垫
+voicegraft polish -i any_ai_voice.wav -o studio_out.wav
+
+# 方式 B：线性相位 FIR 目标频响模式（0 相位失真，100% 纯数学曲线、0 外部人声样本）
+voicegraft polish -i any_ai_voice.wav -o studio_fir.wav --profile studio_fir
+
+# 方式 C：不安装直接跑单文件脚本（或直接把音频拖到 一键洗音_拖入WAV即可.bat）
+python scripts/polish_wav.py -i any_ai_voice.wav -o studio_out.wav
+```
+
+> **核心声学参数（Ep03 视频同款，可直接在剪映 / Audacity 手动抄作业）**：
+> - **剪映 10 段均衡器（音频 → 均衡器）**：`31Hz / 62Hz` 拉 `-4 格` → `250Hz` 拉 `-3 格`（去卧室棉被闷糊）→ **`4kHz` 严禁上推**（红灯刺耳电音区）→ `8kHz` 抬 `+1.5 格`（补棚录空气感），其余 6 根归 0；手动切气口 30fps 留 **句头 2 帧 / 句尾 3 帧**（60fps 翻倍）。
+> - **Audacity / AU / VoiceGraft 参数 EQ 对应值**：`85Hz` 高通切喷麦 → `130Hz +1.2dB` 暖胸腔 → `300Hz -3.0dB` 切卧室闷糊驻波 → `3.3kHz -0.8dB` 抑齿音 → `9.5kHz +1.5dB` 补空气感 → `-51 dBFS` 10ms RMS 保留 **55ms 字头声母垫 + 95ms 字尾韵母垫**。
 
 ---
 
@@ -33,20 +63,20 @@ flowchart LR
     end
 
     subgraph S2["Stage 2: 跨说话人韵律嫁接 (voicegraft.graft)"]
-        MY["创作者本人干声录音\n(spk_audio: 100% 本人音色)"] -->|"Mode B: 韵律嫁接模式"| IDX["IndexTTS-2 音色-情绪解耦\n(emo_alpha = 0.85 + 无数字锚点文本)"]
-        SL -->|"emo_audio: 爆款语气源"| IDX
+        MY["创作者本人干声录音\n(spk_audio: 100% 本人音色)"] -->|"Mode B: 同频段韵律微嫁接"| IDX["IndexTTS-2 音色-情绪解耦\n(推荐 emo_alpha = 0.50~0.55, 避免跨频锁喉)"]
+        SL -->|"emo_audio: ±3半音同频参考"| IDX
         IDX --> SEED["7s 高能嫁接种子音频\n(_cascade_ref.wav)"]
     end
 
     subgraph S3["Stage 3: 级联大模型零样本合成 (voicegraft.synthesizer)"]
         SEED -->|"Mode B 参考源"| QWEN["Qwen3-TTS-1.7B\n(多音字/数字大满贯 + 时长自愈重试)"]
-        SL -->|"Mode C: 纯干声直克模式"| QWEN
+        SL -->|"Mode C: 学术研究对照模式"| QWEN
         TXT["长篇解说分句脚本\n(JSON / 含年份、小数、多音字)"] --> QWEN
         QWEN --> RAW["24kHz 原始合成旁白队列"]
     end
 
-    subgraph S4["Stage 4: 广播级母带与包络保护 (voicegraft.mastering)"]
-        RAW --> EQ["广播级激励链\n(85Hz 高通 + 220Hz 去闷 + 3.4kHz 临场感 + 2.2:1 压缩)"]
+    subgraph S4["Stage 4: 纯数学棚录洗音与包络保护 (voicegraft.mastering)"]
+        RAW --> EQ["纯数学大振膜电容麦 EQ / 线性相位 FIR\n(85Hz高通 + 300Hz去闷-3dB + 3.3kHz抑齿音-0.8dB + 9.5kHz空气感)"]
         EQ --> ENV["10ms RMS 包络裁剪\n(首部 55ms 声母垫 + 尾部 95ms 韵母垫)"]
         ENV --> OUT["48kHz 成品级旁白 / 字幕对齐母带"]
         PB -.->|"可选: 动态包络闪避混音\n(mix_vocal_with_bgm)"| OUT
@@ -73,14 +103,19 @@ flowchart LR
 确保系统已安装 `ffmpeg`（并在 `PATH` 中），然后安装 `voicegraft`：
 
 ```bash
-git clone https://github.com/your-org/VoiceGraft.git
+git clone https://github.com/yanspros/VoiceGraft.git
 cd VoiceGraft
+# 纯 CPU 洗音版（轻量，免装 PyTorch/Demucs）：
 pip install -e .
+# 如需完整 Stage 1-3（含 Demucs 音源分离）：
+# pip install -e ".[full]"
 ```
 
-### 4.2 配置后端推理服务地址
+### 4.2 进阶：配置 GPU 后端推理服务（仅 `run` 全链路需要，`polish` 无需配置！）
 
-复制 `.env.example` 或通过环境变量配置运行有 `IndexTTS-2` 与 `Qwen3-TTS-1.7B` 的 GPU 服务端地址（服务端接口契约见 [`server/app_template.py`](server/app_template.py)）：
+> ⚠️ **诚实说明**：`server/app_template.py` 仅为**进阶开发者自建 FastAPI 推理后端的接口契约参考模板（内部端点为 501 占位符）**，不包含大模型权重或一键推理实现。普通创作者请直接使用上方零显卡 `voicegraft polish`（或 `scripts/polish_wav.py`）处理你已导出的音频。
+
+如需运行完整 `run` 流水线，请先在自有 GPU 机器上实现 `/indextts2/tts` 与 `/qwen3tts/tts` 接口，并配置环境变量：
 
 ```bash
 export VOICEGRAFT_BASE_URL="http://127.0.0.1:8000"
@@ -89,10 +124,10 @@ export VOICEGRAFT_API_KEY="your_optional_bearer_token"
 
 ### 4.3 命令行一键运行 (CLI)
 
-#### ① 仅运行 Stage 1：从带 BGM 视频中无损分离纯人声与纯伴奏
+#### ① 仅运行 Stage 1：从媒体中无损分离纯人声与纯伴奏
 ```bash
 voicegraft separate \
-  --input path/to/viral_video.mp4 \
+  --input path/to/sample.mp4 \
   --out-dir ./work/stems \
   --duration 15.0
 ```
@@ -100,27 +135,27 @@ voicegraft separate \
 - `01_demucs_pure_vocal.wav`（24kHz 单声道零伴奏纯人声，已过 85Hz–11kHz 滤波与峰值归一化）
 - `01_demucs_pure_bgm.wav`（44.1kHz 双声道无损纯伴奏，完整保留底鼓、贝斯与立体声声场）
 
-#### ② 运行方案 B（`prosody_graft`）：将爆款语气嫁接到你本人的音色并批量合成剧本
+#### ② 运行方案 B（`prosody_graft`）：同频段情绪微嫁接到你本人的音色并批量合成剧本
 ```bash
 voicegraft run \
   --mode prosody_graft \
-  --viral-media path/to/viral_video.mp4 \
+  --viral-media path/to/pitch_matched_ref.mp4 \
   --my-voice path/to/my_dry_10s.wav \
   --script examples/sample_script.json \
   --out-dir ./outputs/mode_b \
-  --emo-alpha 0.85 \
-  --atempo 1.02
+  --emo-alpha 0.55 \
+  --atempo 1.00
 ```
 
-#### ③ 运行方案 C（`direct_clone`）：提取纯净干声直接合成长篇解说
+#### ③ 运行方案 C（`direct_clone` · 仅供声学学术评测对照，严禁未经授权商用）
 ```bash
 voicegraft run \
   --mode direct_clone \
-  --viral-media path/to/viral_video.mp4 \
-  --viral-prompt "赢下T1最大的功臣是谁？我就说一句，多兰不上桌，谁敢动筷子！首先BLG打T1时，确实竞技状态很好。" \
+  --viral-media path/to/authorized_sample.mp4 \
+  --viral-prompt "对应的精确参考文本" \
   --script examples/sample_script.json \
   --out-dir ./outputs/mode_c \
-  --atempo 1.03
+  --atempo 1.00
 ```
 
 ---
@@ -143,7 +178,7 @@ ref_seed_wav, prompt_text = pipe.prepare_reference_seed(
     work_dir="./work/seed_b",
     slice_start_s=0.54,
     slice_end_s=9.00,
-    emo_alpha=0.85,
+    emo_alpha=0.55,
 )
 
 # Stage 3 & 4: 级联 Qwen3-TTS-1.7B 批量合成 + 广播级 EQ/压缩与 55ms/95ms 首尾保护垫
@@ -166,12 +201,17 @@ manifest = pipe.run_script_synthesis(
 
 ```text
 VoiceGraft/
-├── README.md                  # 项目文档与架构说明
-├── LICENSE                    # Apache-2.0 开源协议
-├── pyproject.toml             # Python 包构建与 CLI 入口配置
-├── requirements.txt           # 依赖列表
-├── .env.example               # 环境变量配置模板
-├── voicegraft/                # 核心算法与工程流水线包
+├── README.md                    # 项目文档、剪映参数对照与架构说明
+├── LICENSE                      # Apache-2.0 开源协议
+├── docs/
+│   └── index.html               # 零安装纯本地浏览器洗音台（GitHub Pages / 双击离线可用）
+├── 一键洗音_拖入WAV即可.bat       # Windows 拖拽批处理（无 Python 自动唤起离线网页版）
+├── scripts/
+│   └── polish_wav.py            # 纯 CPU 零显卡单文件洗音脚本
+├── pyproject.toml               # Python 包构建与 CLI 入口配置
+├── requirements.txt             # 依赖列表
+├── .env.example                 # 环境变量配置模板
+├── voicegraft/                  # 核心算法与工程流水线包
 │   ├── __init__.py
 │   ├── separator.py           # Stage 1: Demucs (htdemucs) 音源分离与静音边界智能切片
 │   ├── graft.py               # Stage 2: IndexTTS-2 跨说话人韵律嫁接（无数字陷阱锚点生成）
