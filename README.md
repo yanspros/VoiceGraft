@@ -1,23 +1,25 @@
-# VoiceGraft v1.0 🎙️🧬
+# VoiceGraft v1.1 🎙️🧬
 
-**专治剪映干不了的 AI 配音痛点：参考音 10 秒体检 + 防吞字砍呆滞停顿 + 批量拼接导 `.srt` + 跨说话人韵律嫁接（含 AI 助手 `SKILL.md`）**  
-*Zero-GPU Batch AI Narration Cutter & SRT Stitcher + Reference Audio Health Inspector + 4-Stage Prosody Grafting Pipeline (`Demucs` + `IndexTTS-2` + `Qwen3-TTS-1.7B`)*
+**浏览器纯本地 48kHz AI 神经网络降噪（DeepFilterNet3）+ 参考音 10 秒体检 + 防吞字砍呆滞停顿 + 批量拼接导 `.srt` + 跨说话人韵律嫁接**  
+*In-Browser 48kHz DeepFilterNet3 Neural Speech Enhancement + Batch AI Narration Cutter & SRT Stitcher + Reference Audio Health Inspector + 4-Stage Prosody Grafting Pipeline*
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Online Studio](https://img.shields.io/badge/Web_Studio-免安装本地工作台-C8521A.svg)](https://yanspros.github.io/VoiceGraft/)
-[![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md_即装即用-1B6B52.svg)](SKILL.md)
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](https://www.python.org/)
+[![Online Studio](https://img.shields.io/badge/Web_Studio-本地AI降噪与洗音台-C8521A.svg)](https://yanspros.github.io/VoiceGraft/)
+[![DeepFilterNet3](https://img.shields.io/badge/Neural_Denoise-DeepFilterNet3_48kHz_WASM-1B6B52.svg)](https://yanspros.github.io/VoiceGraft/)
+[![Agent Skill](https://img.shields.io/badge/Agent_Skill-SKILL.md_即装即用-3776AB.svg)](SKILL.md)
 
 ---
 
-## ⚡ 0. 普通创作者最快上手（零显卡 / 免安装 / 100% 本地离线）
+## ⚡ 0. 普通创作者最快上手（零显卡 / 免安装 / 浏览器真 AI 降噪 / 100% 本地离线）
 
 👉 **直接打开免安装网页工作台（音频绝不上传服务器）**：**[https://yanspros.github.io/VoiceGraft/](https://yanspros.github.io/VoiceGraft/)**
 
 解决 3 个**剪映根本做不到或做得很烂**的真实痛点：
-1. **① 批量洗音 + 砍句中呆滞停顿（绝不吞字头）+ 一键拼整轨导 `.srt`**：一次性拖入 1~50 条 AI 配音（剪映/豆包/IndexTTS/VoxCPM/Qwen3 均可），自动把呆板长停顿（`>0.32s`）压回自然呼吸气口并保留 `55ms` 字头 + `95ms` 字尾防吞字垫，同时完成棚录洗音与逐句音量拉平，一键导出 **48kHz 整轨成片 WAV + 精准句级 `.srt` 字幕**，直接拖进剪映省下 30 分钟！
-2. **② 克隆前 10 秒参考音体检仪 & 黄金干声生成器**：支持现场开麦录 10 秒或拖入录音，一秒抓出**微信转发压缩砍高频、空调风扇底噪超标、喷麦破音、卧室闷糊驻波**，一键导出带首尾 `0.35s` 干净空白的 **48kHz 黄金参考干声 WAV**。
+1. **① 批量精修 · 砍呆滞停顿 · 拼整轨导 `.srt`**：一次性拖入 1~50 条配音，支持一键开启 **48kHz `DeepFilterNet3` AI 神经网络深度降噪**，自动砍掉句中呆滞长停顿（保留 `55ms` 字头 + `95ms` 字尾绝不吞字），完成棚录润色与音量拉平，一键导出 **48kHz 整轨成片 WAV + 精准句级 `.srt` 字幕**！
+2. **② 克隆前 10 秒参考音体检仪 & AI 深度洗净黄金干声**：支持现场开麦录 10 秒或拖入录音，一秒抓出**微信转发压缩砍高频、空调风扇底噪、喷麦破音、卧室闷糊**，并自动调用本地 **48kHz `DeepFilterNet3` 神经网络模型**彻底抹平环境底噪（0 水流抽吸感），一键导出带首尾 `0.35s` 干净空白的 **48kHz 黄金参考干声 WAV**。
 3. **③ 真人实测对比墙**：内置 4 组 100% 本人音色公平对比试听（4 招去塑料味 / 音色语气嫁接 4 种气场 / 卧室去闷糊 / 0.5x 慢放防吞字）。
+
+> **开源致谢**：浏览器本地 AI 神经网络降噪模块基于 [Rikorose/DeepFilterNet](https://github.com/Rikorose/DeepFilterNet)（Apache-2.0 / MIT）的 48kHz WebAssembly 编译构建。
 
 ### 🤖 用 Claude Code / Codex / Antigravity？一句话安装 `SKILL.md`
 把本仓库地址 `https://github.com/yanspros/VoiceGraft` 发给你的 AI 助手，直接说：**“帮我安装 VoiceGraft skill，帮我体检干声并批量精修这一批 AI 配音导成 SRT”**。

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "voicegraft"
-version = "1.0.0"
+version = "1.1.0"
 description = "Zero-GPU 3-Second Studio Vocal Polisher & High-Humanization Voice Grafting Pipeline"
 readme = "README.md"
 license = {text = "Apache-2.0"}

@@ -21,7 +21,7 @@ from .mastering import (
 )
 from .pipeline import VoiceGraftPipeline, GraftMode
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = [
     "DemucsStemSeparator",
     "slice_at_clean_pause",
