@@ -14,8 +14,9 @@
 
 **不需要 NVIDIA 显卡、不需要装 Python、不需要下几十 G 大模型、音频绝不上传服务器！** 无论你的配音来自 **剪映、豆包、VoxCPM2、Qwen3-TTS、IndexTTS-2 还是 Fish Speech**，以下三种方式任选其一，3 秒洗去“塑料客服味”：
 
-- **方式 ① 浏览器直接打开（最省事，Win / Mac / 手机通用）**：👉 **[https://yanspros.github.io/VoiceGraft/](https://yanspros.github.io/VoiceGraft/)**（拖入 `.wav/.mp3/.m4a` → 实时切换 **洗前 vs 4刀棚录** 无缝对比试听 → 一键导出 48kHz WAV）
-- **方式 ② 断网也能用的 30KB 单文件离线版**：前往 **[Releases 最新版](https://github.com/yanspros/VoiceGraft/releases/latest)** 下载 `VoiceGraft_零安装双击即用.html`（双击即开，含剪映 10 段滑块高清抄作业图）
+- **方式 ① 浏览器直接打开（最省事，先听 4 组真实人声对比，再 3 秒免费洗音）**：👉 **[https://yanspros.github.io/VoiceGraft/](https://yanspros.github.io/VoiceGraft/)**
+  - 打开 1 秒即可试听 **4 组 100% 本人实测前后对比**（4 招去塑料味总对比 / **音色语气嫁接 Mode B 4 种气场对比** / 卧室去闷糊 / 0.5x 慢放防吞字），并支持直接把你的 `.wav/.mp3/.m4a` 拖进去洗音对比导出 48kHz WAV！
+- **方式 ② 断网也能用的单文件离线版**：前往 **[Releases 最新版](https://github.com/yanspros/VoiceGraft/releases/latest)** 下载 `VoiceGraft_zero_install_offline.html`（内置真实人声试洗示例，双击即开，另附剪映 10 段滑块高清手写抄作业图）
 - **方式 ③ 命令行 / 批量脚本党（纯 CPU）**：
 
 ```bash
@@ -204,7 +205,8 @@ VoiceGraft/
 ├── README.md                    # 项目文档、剪映参数对照与架构说明
 ├── LICENSE                      # Apache-2.0 开源协议
 ├── docs/
-│   └── index.html               # 零安装纯本地浏览器洗音台（GitHub Pages / 双击离线可用）
+│   ├── index.html               # 真实人声对比墙 + 零安装纯本地浏览器洗音台（GitHub Pages）
+│   └── demos/                   # 4 组 100% 本人音色实测 MP3（4 刀洗音 + Mode B 音色语气嫁接）
 ├── 一键洗音_拖入WAV即可.bat       # Windows 拖拽批处理（无 Python 自动唤起离线网页版）
 ├── scripts/
 │   └── polish_wav.py            # 纯 CPU 零显卡单文件洗音脚本

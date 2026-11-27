@@ -16,6 +16,7 @@ token.txt
 # Generated audio / video / weights
 *.wav
 *.mp3
+!docs/demos/*.mp3
 *.mp4
 *.flac
 *.pth

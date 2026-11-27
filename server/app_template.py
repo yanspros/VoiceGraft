@@ -13,9 +13,17 @@ Usage on your GPU server:
 import io
 from typing import Optional
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 
-app = FastAPI(title="VoiceGraft Inference Backend", version="0.1.0")
+app = FastAPI(title="VoiceGraft Inference Backend", version="0.3.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/health")

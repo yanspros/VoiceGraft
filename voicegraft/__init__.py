@@ -15,7 +15,7 @@ from .synthesizer import CascadedSynthesizer
 from .mastering import BroadcastMasteringChain, mix_vocal_with_bgm
 from .pipeline import VoiceGraftPipeline, GraftMode
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 __all__ = [
     "DemucsStemSeparator",
     "slice_at_clean_pause",
